@@ -1,0 +1,107 @@
+# Decor and Leisure
+
+Decor and Leisure is a Timberborn mod with 71 decorations, plants, great trees and leisure buildings for Folktails and Iron Teeth. They use the game's own needs, so beavers enjoy them like stock buildings.
+
+[Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3860155030) · [All my Timberborn mods](https://github.com/IsaacMujica/timberborn-mods)
+
+![Great trees in the Folktails and Iron Teeth styles](screens/08-trees.jpg)
+
+## What it does for players
+
+- 19 leisure buildings, from a Hot Spring to a Ferris Wheel.
+- 12 garden plants and great trees.
+- 23 decorations.
+- Kits with 5 roofs, 6 walls, 5 dams and a walkable deck.
+- A model for each faction: rustic timber and thatch for Folktails, riveted metal and heavy beams for Iron Teeth.
+
+## Requirements
+
+- Timberborn 1.1.2.9 or newer
+- No other mods
+
+**Safe to remove:** save once with 0.30.6 or newer, then remove the mod, and the save still loads. Each finished building becomes the closest base game building of the same type. Put the mod back before saving again and your buildings return. If you save without the mod, the replacements stay. Construction sites are not replaced.
+
+## How it works
+
+This describes version 0.30.7. The mod is made of blueprints and models, plus one small code file that makes it safe to remove.
+
+### Leisure and wellbeing (19)
+- **Water:** Bathhouse (powered, with a roof you can build on), Hot Spring
+- **Mud:** Mud Spa, Mud Ring
+- **Logs:** Sauna Cabin, Bonfire Hall
+- **Power:** Ferris Wheel, Music Pavilion
+- **Extract:** Aroma Lounge, Tonic Bar
+- **Health:** Hospital (6 beds), Open-Air Ward (the same beds without walls), Beaver Gym (teeth, scratching, tail paint and a jogging track)
+- **Social:** Story Circle, Berry Stall, Lookout (two floors, beavers walk up the stairs), Swing Set, Scratching Post, Rooftop Garden
+
+Every leisure building has a seat or spot for each visitor it allows. Buildings that use goods take the same goods as the stock building for that need, for example Antidote for Folktails and Extract for Iron Teeth in the Hospital. They hold 100 hours of supply.
+
+### Plants and great trees (12)
+- **Garden plants:** Cloud Pine, Hedge Row, Boxwood Balls, Spiral Topiary, Flowering Shrub, Shrub Drift. Built from logs and planks, like the stock Shrub.
+- **Great trees:** Ancient Oak, Baobab, Great Banyan, Great Cedar, Weeping Willow, Giant Redwood. They are four to seven tiles tall, need Dirt for their planting bed, and beautify a wider area.
+
+### Decoration (23)
+Planter Box, Garden Pergola, Topiary, Carved Totem, Flower Arch, Mushroom Ring, Wind Chime (turns in the wind), Climbing Vine, Path Lamp, Banner Pole, Street Pillar, Bench Row, Rooftop Planter, Chimney, Garden Lantern, Twin Lamp, Rooftop Lantern, String Lights, Lantern Arch, Log Bench, Picnic Table, Porch Swing, Planter Bench.
+
+### Building kits (17)
+- **Roofs (5):** Gable, Hip, Tent, Sawtooth and Garden roofs to put on top of buildings. Each counts as a small rooftop decoration for the beavers next to it.
+- **Walls (6):** Plank, Window, Door, Arch, Banner and Trellis panels
+- **Dams (5):** Carved Dam, Dam Wall, Planted Dam, Block Dam, Lamp Wall
+- **Paths (1):** Garden Deck, a walkable deck
+
+![Dams and the Garden Deck in both styles](screens/14-dams.jpg)
+
+### Materials
+The models name the game's own materials, such as its tree bark, and the game draws them. No game textures are included.
+
+## Settings
+
+None. The buildings appear in the toolbar like stock buildings, and you can mirror each one with F when placing it.
+
+## Works with other mods
+
+- It adds needs to the game's need lists with append files, so other mods that add needs keep working.
+- It loads without errors next to about 20 other mods in a large save.
+
+## Known limits
+
+- Tested in game mostly with Folktails. An Iron Teeth game has not been played through yet.
+- Not yet confirmed in game: goods showing and vanishing on the models, wall panels inside the Gym and Open-Air Ward, the Banner Wall decal, and lights glowing at night.
+- English and Spanish text only.
+
+## Build it yourself
+
+The `DecorAndLeisure` folder is the mod: blueprints, models, icons and texts. To play from this repository, build the safe removal file below, put it in that folder, and copy the folder to `Documents\Timberborn\Mods`. Without that file the mod works, but removing it can leave your save with missing buildings.
+
+**Safe removal file.** You need PowerShell 7, the .NET SDK and your own copy of Timberborn. The game's files are not included here.
+
+```powershell
+pwsh -File safe-removal/tools/Build-SafeRemoval.ps1 -GamePath "<your Timberborn folder>"
+```
+
+This writes `safe-removal/.build/dlls/DecorAndLeisure.SafeRemoval.dll`. [How safe removal works](safe-removal/README.md).
+
+**Models, icons and blueprints.** Only needed to change a building. You need Blender 4.3 with the Timbermesh plugin, and Python 3 with Pillow. Run these in order, because the second one uses files that the first one writes:
+
+```powershell
+blender -b --factory-startup -noaudio --python tools/build_models.py -- DecorAndLeisure
+python tools/build_blueprints.py DecorAndLeisure
+```
+
+`tools/check_mod.py` and `tools/check_design.py` check the result before you start the game. Each explains its use at the top. The tools also hold the storage models, which now ship with [Attached Storage](https://github.com/IsaacMujica/timberborn-attached-storage).
+
+## Report a problem
+
+Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3860155030) and attach your full log:
+
+1. Close the game right after the problem happens, because the log is replaced each time the game starts.
+2. Press Win+R, paste `%USERPROFILE%\AppData\LocalLow\Mechanistry\Timberborn` and press Enter.
+3. Take `Player.log`, or `Player-prev.log` if you already restarted the game.
+4. If the game showed an error window, also take the newest zip from `Documents\Timberborn\Error reports`.
+5. Upload the files to a file host and paste the link in your post, with what you were doing and your mod list.
+
+## About
+
+- Version described: 0.30.7. The version history is in the Workshop page's Change Notes.
+- Made with the help of AI: AI tools were used to write, test and document this mod.
+- This is a fan-made mod. It is not made or endorsed by Mechanistry.

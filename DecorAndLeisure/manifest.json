@@ -1,0 +1,9 @@
+{
+  "Name": "Decor and Leisure",
+  "Version": "0.30.7",
+  "Id": "Isaac.DecorAndLeisure",
+  "MinimumGameVersion": "1.1.2.9",
+  "Description": "Extra decorative and leisure buildings for both factions.",
+  "RequiredMods": [],
+  "OptionalMods": []
+}

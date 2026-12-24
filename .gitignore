@@ -1,0 +1,10 @@
+.build/
+bin/
+obj/
+__pycache__/
+*.blend
+*.blend1
+tools/icon_raw/
+tools/slot_counts.json
+*.user
+.vs/
