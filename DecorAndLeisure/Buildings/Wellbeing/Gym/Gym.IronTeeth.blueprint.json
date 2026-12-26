@@ -288,7 +288,7 @@
       {
         "NeedId": "ChippedTeeth",
         "PointsPerHour": 0.5,
-        "SatisfyToMaxValue": true
+        "SatisfyToMaxValue": false
       },
       {
         "NeedId": "Scratcher",

@@ -8,3 +8,4 @@ tools/icon_raw/
 tools/slot_counts.json
 *.user
 .vs/
+dist/

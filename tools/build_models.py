@@ -3432,6 +3432,7 @@ def render_icon(coll, path, size_tiles, res=112):
 def main():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
+    CLASH = {"PicnicTable", "FlowerArch", "LogBench", "StoneDam", "StoneLantern", "FerrisWheel", "Chimney", "WallBanner"}  # keep in step with build_blueprints.py
     only = sys.argv[sys.argv.index("--") + 2:]  # optional building names to rebuild
     settings = timbermesh_exporter.ExportSettings(bpy.context, True, True, False)
     for name, (fn, size) in BUILDINGS.items():
@@ -3439,12 +3440,13 @@ def main():
             continue
         if FOLDER.get(name) == "Storage" and os.environ.get("DECOR_BUILD_STORAGE") != "1":
             continue  # moved to Attached Storage (2026-12-20); DECOR_BUILD_STORAGE=1 still exports them for that mod
-        out = os.path.join(ROOT, "Buildings", FOLDER.get(name, "Decoration"), name)
+        # own folder for names that Folktails Village Decor also uses (CLASH in build_blueprints.py)
+        out = os.path.join(ROOT, "Buildings", FOLDER.get(name, "Decoration"), ("DL" + name) if name in CLASH else name)
         os.makedirs(out, exist_ok=True)
         for f in FACTIONS:
             stages = [("Model", True), ("ConstructionStage0.Model", False)] + ([("Underground", None)] if name in UNDERGROUND else [])
             for stage, full in stages:
-                cname = f"{name}.{f}.{stage}"
+                cname = f"{('DL' + name) if name in CLASH else name}.{f}.{stage}"  # own file and root node name
                 coll = new_collection(cname)
                 if full is None:
                     underground_cap(coll, f, UNDERGROUND[name])

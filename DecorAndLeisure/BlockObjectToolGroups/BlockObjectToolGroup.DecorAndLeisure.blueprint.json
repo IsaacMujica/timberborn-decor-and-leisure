@@ -1,0 +1,9 @@
+{
+  "BlockObjectToolGroupSpec": {
+    "Id": "DecorAndLeisure",
+    "Order": 112,
+    "NameLocKey": "DecorAndLeisure.ToolGroup",
+    "Icon": "Sprites/DecorAndLeisure/ToolGroup",
+    "FallbackGroup": false
+  }
+}

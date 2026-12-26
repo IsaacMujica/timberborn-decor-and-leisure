@@ -399,6 +399,8 @@ BUILDINGS = {
                            colliders=[box(0.5, 0.99, 0.06, 1.0, 1.98, 0.12)]),
     # ---- gym: teeth grindstones, scratching posts, a tail-painting chair (stock Detailer specs) and a jogging lane ----
     # Every visit applies all effects (AttractionSpec), like one trip to the Grindstone, Scratcher and Detailer.
+    # No SatisfyToMaxValue here: AttractionNeedBehavior.Decide releases a beaver at once when a max-value need is
+    # already full, and the need picker does not check that, so beavers with good teeth looped on the Gym (0.31.3 fix).
     # Small storages that fit beside or on top of buildings (MatterBelow GroundOrStackable, like stock storage).
     "SupplyTank": dict(kind="storage", folder="Storage", group="Storage", size=(2, 2, 1), order=75, science=80,
                        cost=[("Plank", 20), ("Gear", 5)], sound="Tank", occupations="Bottom, Top, Corners, Path, Middle",
@@ -478,8 +480,8 @@ BUILDINGS = {
                                               ("Rack", "Pileable", "Log", "Pile")))
        for j, (x, y, z) in enumerate(SIZED_STORES)},
     "Gym": dict(kind="attraction", folder="Wellbeing", group="Wellbeing", size=(3, 3, 2), roof=True, roof_occ=FREE_TOP, consumes=[("Extract", 0.2)],
-                needs_by={"Folktails": [("ChippedTeeth", 0.5, True), ("Scratcher", 0.6), ("Detailer", 0.6)],
-                          "IronTeeth": [("ChippedTeeth", 0.5, True), ("Scratcher", 0.6), ("Detailer", 0.6),
+                needs_by={"Folktails": [("ChippedTeeth", 0.5), ("Scratcher", 0.6), ("Detailer", 0.6)],
+                          "IronTeeth": [("ChippedTeeth", 0.5), ("Scratcher", 0.6), ("Detailer", 0.6),
                                         ("ExercisePlaza", 0.6)]},
                 order=135, science=1000, capacity=10, cost=[("Log", 20), ("Plank", 40), ("Gear", 15)],
                 occupations="Bottom, Corners, Path, Middle", upper="Corners",
@@ -882,8 +884,60 @@ STOCK_BASES = {"ConstructionBase1x1", "ConstructionBase1x2", "ConstructionBase2x
 MATERIAL_APPENDS = {"IronTeeth": ["Materials/Goods/Water"]}
 
 
+# Names other Workshop mods also use (checked 2026-12-25). Same path: the game merges both blueprints into one mixed
+# building; Picnic Table and Flower Arch with Folktails Village Decor 0.9.1 (3832872210) then crash on toolbar hover
+# ("Number of thresholds (1) is not equal to number of stages"). Same template name only: the game throws "Duplicate
+# template name" on load. Folktails Village Decor: PicnicTable, FlowerArch, LogBench. Japanese Stone Waterworks
+# (3833222532): StoneDam. Castoro Pack (3857785985): StoneLantern. Ferris Wheel (3331500753): FerrisWheel.
+# Chimney (3620567731): Chimney. Timber Empires (3814012422): WallBanner.
+# These get their own folder, template names and text keys; the old template name stays as a backward-compatible name.
+# Keep in step with CLASH in build_models.py.
+CLASH = {"PicnicTable", "FlowerArch", "LogBench", "StoneDam", "StoneLantern", "FerrisWheel", "Chimney", "WallBanner"}
+
+
+def own_name(name):
+    return f"DL{name}" if name in CLASH else name
+
+
 def folder_of(name):
-    return f"Buildings/{BUILDINGS[name].get('folder', 'Decoration')}/{name}"
+    return f"Buildings/{BUILDINGS[name].get('folder', 'Decoration')}/{own_name(name)}"
+
+
+def rename_root_node(path, name):
+    """Gives the model's root node the file's own name (DL...); Folktails Village Decor's models use the same root names."""
+    import zlib
+    sys.path.insert(0, os.path.join(os.environ["APPDATA"], "Blender Foundation", "Blender", "4.3", "scripts", "addons",
+                                    "timbermesh_blender_plugin"))  # as in check_mod.py
+    import model_pb2
+    m = model_pb2.Model()
+    with open(path, "rb") as fh:
+        m.ParseFromString(zlib.decompress(fh.read()))
+    root = m.nodes[0]
+    if root.name.startswith(name + "."):
+        root.name = own_name(name) + root.name[len(name):]
+        with open(path, "wb") as fh:
+            fh.write(zlib.compress(m.SerializeToString()))
+
+
+def move_clash_folders():
+    """Moves the models of a CLASH building into its own folder under its own file names and drops old blueprints and icons.
+    The game also keys on file names: with the 0.31.1 names (own folder, Village Decor's file names) the second of the two
+    buildings used in a game threw InvalidCastException in ComponentCache.GetCachedComponent (2026-12-25)."""
+    for name in CLASH:
+        new = os.path.join(ROOT, folder_of(name))
+        for old in (os.path.join(ROOT, f"Buildings/{BUILDINGS[name].get('folder', 'Decoration')}/{name}"), new):
+            if not os.path.isdir(old):
+                continue
+            os.makedirs(new, exist_ok=True)
+            for fn in os.listdir(old):
+                if fn.endswith(".timbermesh"):
+                    own = own_name(name) + fn[len(name):] if fn.startswith(name + ".") else fn
+                    os.replace(os.path.join(old, fn), os.path.join(new, own))
+                    rename_root_node(os.path.join(new, own), name)
+                elif not fn.startswith(own_name(name)):
+                    os.remove(os.path.join(old, fn))  # old blueprints and icons; written again under the new names
+            if old != new:
+                os.rmdir(old)
 
 
 SLOTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "slot_counts.json")))  # from build_models
@@ -908,7 +962,8 @@ def blueprint(name, f, d):
         "BuildingModelSpec": {"FinishedModelName": "#Finished", "UnfinishedModelName": "#Unfinished",
                               "FinishedUncoveredModelName": "", "UndergroundModelName": "",
                               "ConstructionModeModel": "Finished", "UndergroundModelDepth": 0},
-        "TemplateSpec": {"TemplateName": f"{name}.{f}", "BackwardCompatibleTemplateNames": [],
+        "TemplateSpec": {"TemplateName": f"{own_name(name)}.{f}",
+                         "BackwardCompatibleTemplateNames": [f"{name}.{f}"] if name in CLASH else [],
                          "RequiredFeatureToggle": "", "DisablingFeatureToggle": ""},
         "BlockObjectSpec": {"Size": {"X": x, "Y": y, "Z": z}, "Blocks": tall_blocks(x, y, z, d),
                             "Entrance": entrance(d),
@@ -917,18 +972,18 @@ def blueprint(name, f, d):
                                      "Layout": d.get("layout", "Single"),
                                      "CustomPivot": {"HasCustomPivot": False, "Coordinates": {"X": 0.0, "Y": 0.0, "Z": 0.0}},
                                      "CanBeAttachedToTerrainSide": False, "DevModeTool": False},
-        "LabeledEntitySpec": {"DisplayNameLocKey": f"Building.{name}.DisplayName",
-                              "DescriptionLocKey": f"Building.{name}.Description",
-                              "FlavorDescriptionLocKey": f"Building.{name}.FlavorDescription",
-                              "Icon": f"{folder}/{name}{f}Icon"},
+        "LabeledEntitySpec": {"DisplayNameLocKey": f"Building.{own_name(name)}.DisplayName",
+                              "DescriptionLocKey": f"Building.{own_name(name)}.Description",
+                              "FlavorDescriptionLocKey": f"Building.{own_name(name)}.FlavorDescription",
+                              "Icon": f"{folder}/{own_name(name)}{f}Icon"},
         "ConstructionSiteProgressVisualizerSpec": {"ProgressThresholds": [0.0]},
         "Children": {
-            "#Finished": {"TimbermeshSpec": {"Model": f"{folder}/{name}.{f}.Model"},
+            "#Finished": {"TimbermeshSpec": {"Model": f"{folder}/{own_name(name)}.{f}.Model"},
                           "CollidersSpec": {"BoxColliders": d["colliders"], "SphereColliders": [], "CapsuleColliders": []}},
             "#Unfinished": {"Children": {
                 f"{base}#nested": {"BlueprintPath": f"ConstructionBases/{base}/{base}.blueprint"},
                 "ConstructionStage0": {
-                    "TimbermeshSpec": {"Model": f"{folder}/{name}.{f}.ConstructionStage0.Model"},
+                    "TimbermeshSpec": {"Model": f"{folder}/{own_name(name)}.{f}.ConstructionStage0.Model"},
                     "CollidersSpec": {"BoxColliders": [box(x / 2, 0.05, y / 2, x, 0.1, y)],
                                       "SphereColliders": [], "CapsuleColliders": []}}}},
         },
@@ -1046,15 +1101,43 @@ CHILD_ANIMATIONS = {"Dancing", "Detailing", "Exercising", "Floating", "FloatingS
                     "Swimming", "Swinging", "Walking", "Working"}
 
 
+# Own toolbar group, used only when Better Toolbar is missing (toolbar-group/ToolbarGroup.cs moves the buildings there;
+# blueprints keep the game's groups).
+GROUP_NAME = {"enUS": "Decor and Leisure", "esES": "Decoración y ocio"}
+
+
+def group_icon(raw):
+    """Group icon in the mod's style B: a tree, a bench and a lamp traced together from their own part maps, so it
+    matches no single building icon. Written to Sprites/DecorAndLeisure/ToolGroup.png with the leaf marker."""
+    from PIL import Image
+    import sketch_icons, stamp_marker
+    canvas = Image.new("RGBA", (448, 448), (0, 0, 0, 0))
+    for name, scale, at in (("AncientOak", 0.85, (0, 40)), ("PathLamp", 0.95, (330, 95)), ("LogBench", 0.75, (185, 300))):
+        part = Image.open(os.path.join(raw, f"{name}FolktailsIds.png")).convert("RGBA")
+        part = part.crop(part.getbbox())
+        part = part.resize((round(part.width * scale), round(part.height * scale)), Image.NEAREST)
+        canvas.alpha_composite(part, at)
+    ids = os.path.join(raw, "ToolGroupIds.png")
+    canvas.save(ids)
+    sketch_icons.sketch(ids, os.path.join(raw, "ToolGroupSketch.png"))
+    os.makedirs(os.path.join(ROOT, "Sprites/DecorAndLeisure"), exist_ok=True)
+    stamp_marker.stamp("decor", os.path.join(raw, "ToolGroupSketch.png"), os.path.join(ROOT, "Sprites/DecorAndLeisure/ToolGroup.png"))
+    write("Sprites/DecorAndLeisure/ToolGroup.png.meta.json",
+          {"generateMipmap": True, "mipmapCount": -1, "ignoreMipmapLimits": True, "textureFormat": "RGB32"})
+
+
 def main():
-    write("manifest.json", {"Name": "Decor and Leisure", "Version": "0.30.7", "Id": "Isaac.DecorAndLeisure",
+    move_clash_folders()
+    write("manifest.json", {"Name": "Decor and Leisure", "Version": "0.31.3", "Id": "Isaac.DecorAndLeisure",
                             "MinimumGameVersion": "1.1.2.9",
                             "Description": "Extra decorative and leisure buildings for both factions.",
-                            "RequiredMods": [], "OptionalMods": []})
+                            "RequiredMods": [],
+                            # optional, so that it loads first and its filters can apply
+                            "OptionalMods": [{"Id": "LocalAI.TimberbornBetterToolbar", "MinimumVersion": "0.6.8.0"}]})
     for f in FACTIONS:
         paths = []
         for name, d in BUILDINGS.items():
-            p = f"{folder_of(name)}/{name}.{f}.blueprint"
+            p = f"{folder_of(name)}/{own_name(name)}.{f}.blueprint"
             write(p + ".json", blueprint(name, f, with_metal(name, f, balanced(name, f, d))))
             paths.append(p)
         if f in NEED_APPENDS:
@@ -1074,9 +1157,10 @@ def main():
     for name in BUILDINGS:
       for f in FACTIONS:
         stamp_marker.stamp("decor", os.path.join(raw, f"{name}{f}Sketch.png"),  # stock-style line sketch (sketch_icons.py)
-                           os.path.join(ROOT, f"{folder_of(name)}/{name}{f}Icon.png"))
-        write(f"{folder_of(name)}/{name}{f}Icon.png.meta.json",
+                           os.path.join(ROOT, f"{folder_of(name)}/{own_name(name)}{f}Icon.png"))
+        write(f"{folder_of(name)}/{own_name(name)}{f}Icon.png.meta.json",
               {"generateMipmap": True, "mipmapCount": -1, "ignoreMipmapLimits": True, "textureFormat": "RGB32"})
+    group_icon(raw)
     import csv
     for lang, texts in LOC.items():
         texts = {n: t for n, t in texts.items() if n not in MOVED_TO_ATTACHED_STORAGE}
@@ -1086,13 +1170,14 @@ def main():
             w = csv.writer(fh, lineterminator="\n")
             w.writerow(["ID", "Text", "Comment"])
             for name, (disp, desc, flavor) in texts.items():
-                w.writerow([f"Building.{name}.DisplayName", disp, ""])
-                w.writerow([f"Building.{name}.Description", desc, ""])
-                w.writerow([f"Building.{name}.FlavorDescription", flavor, ""])
+                w.writerow([f"Building.{own_name(name)}.DisplayName", disp, ""])
+                w.writerow([f"Building.{own_name(name)}.Description", desc, ""])
+                w.writerow([f"Building.{own_name(name)}.FlavorDescription", flavor, ""])
+            w.writerow(["DecorAndLeisure.ToolGroup", GROUP_NAME[lang], ""])
     # self-check: every model and icon a blueprint points to exists
     for f in FACTIONS:
         for name in BUILDINGS:
-            bp = json.load(open(os.path.join(ROOT, f"{folder_of(name)}/{name}.{f}.blueprint.json"), encoding="utf-8"))
+            bp = json.load(open(os.path.join(ROOT, f"{folder_of(name)}/{own_name(name)}.{f}.blueprint.json"), encoding="utf-8"))
             refs = [bp["Children"]["#Finished"]["TimbermeshSpec"]["Model"] + ".timbermesh",
                     bp["Children"]["#Unfinished"]["Children"]["ConstructionStage0"]["TimbermeshSpec"]["Model"] + ".timbermesh",
                     bp["LabeledEntitySpec"]["Icon"] + ".png"]

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Own toolbar group for Decor and Leisure when Better Toolbar is missing. ToolbarGroup.cs is the shared copy,
+       unchanged; ToolbarGroup.txt is written by toolbar_group.py make. Game DLLs are referenced in place, never copied.
+       Build: dotnet build -c Release -p:TimberbornManagedDirectory=<Timberborn_Data/Managed> -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Nullable>disable</Nullable>
+    <AssemblyName>DecorAndLeisure.ToolbarGroup</AssemblyName>
+    <RootNamespace>OwnToolbarGroup</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Keeps the build folder of this PC out of the published DLL. -->
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="ToolbarGroup.cs" />
+    <EmbeddedResource Include="ToolbarGroup.txt" LogicalName="ToolbarGroup.txt" />
+    <GameReference Include="Bindito.Core;Timberborn.BlueprintSystem;Timberborn.SingletonSystem;Timberborn.ToolButtonSystem;Timberborn.Common;UnityEngine.CoreModule;UnityEngine.UIElementsModule" />
+    <Reference Include="@(GameReference)" HintPath="$(TimberbornManagedDirectory)/%(Identity).dll" Private="false" />
+  </ItemGroup>
+</Project>
