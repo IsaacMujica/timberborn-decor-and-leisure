@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.CarvedTotem.DisplayName",
-    "DescriptionLocKey": "Building.CarvedTotem.Description",
+    "DescriptionLocKey": "Building.CarvedTotem.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.CarvedTotem.FlavorDescription",
     "Icon": "Buildings/Decoration/CarvedTotem/CarvedTotemIronTeethIcon"
   },

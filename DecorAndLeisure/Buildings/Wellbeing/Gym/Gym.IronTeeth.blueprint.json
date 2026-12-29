@@ -207,7 +207,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.Gym.DisplayName",
-    "DescriptionLocKey": "Building.Gym.Description",
+    "DescriptionLocKey": "Building.Gym.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.Gym.FlavorDescription",
     "Icon": "Buildings/Wellbeing/Gym/GymIronTeethIcon"
   },
@@ -365,9 +365,11 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Extract"
+    ],
+    "Steps": 3
   },
   "BlockObjectNavMeshSettingsSpec": {
     "NoAutoWalls": false,

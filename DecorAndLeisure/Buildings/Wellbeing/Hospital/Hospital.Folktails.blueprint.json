@@ -199,7 +199,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.Hospital.DisplayName",
-    "DescriptionLocKey": "Building.Hospital.Description",
+    "DescriptionLocKey": "Building.Hospital.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.Hospital.FlavorDescription",
     "Icon": "Buildings/Wellbeing/Hospital/HospitalFolktailsIcon"
   },
@@ -314,9 +314,15 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Antidote"
+    ],
+    "Steps": 3
+  },
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
   },
   "EnterableIlluminatorSpec": {},
   "StatusHidingEnterableSpec": {},

@@ -99,7 +99,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.DLPicnicTable.DisplayName",
-    "DescriptionLocKey": "Building.DLPicnicTable.Description",
+    "DescriptionLocKey": "Building.DLPicnicTable.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.DLPicnicTable.FlavorDescription",
     "Icon": "Buildings/Decoration/DLPicnicTable/DLPicnicTableIronTeethIcon"
   },

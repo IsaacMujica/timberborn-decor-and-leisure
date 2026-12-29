@@ -76,7 +76,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.WindowPlanter.DisplayName",
-    "DescriptionLocKey": "Building.WindowPlanter.Description",
+    "DescriptionLocKey": "Building.WindowPlanter.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.WindowPlanter.FlavorDescription",
     "Icon": "Buildings/Decoration/WindowPlanter/WindowPlanterFolktailsIcon"
   },

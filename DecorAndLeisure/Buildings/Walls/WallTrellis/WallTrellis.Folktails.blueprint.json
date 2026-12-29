@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.WallTrellis.DisplayName",
-    "DescriptionLocKey": "Building.WallTrellis.Description",
+    "DescriptionLocKey": "Building.WallTrellis.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.WallTrellis.FlavorDescription",
     "Icon": "Buildings/Walls/WallTrellis/WallTrellisFolktailsIcon"
   },

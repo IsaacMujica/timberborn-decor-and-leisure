@@ -76,7 +76,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.RoofLantern.DisplayName",
-    "DescriptionLocKey": "Building.RoofLantern.Description",
+    "DescriptionLocKey": "Building.RoofLantern.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.RoofLantern.FlavorDescription",
     "Icon": "Buildings/Decoration/RoofLantern/RoofLanternFolktailsIcon"
   },

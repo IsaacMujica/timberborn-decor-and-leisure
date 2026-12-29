@@ -78,7 +78,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.DLStoneLantern.DisplayName",
-    "DescriptionLocKey": "Building.DLStoneLantern.Description",
+    "DescriptionLocKey": "Building.DLStoneLantern.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.DLStoneLantern.FlavorDescription",
     "Icon": "Buildings/Decoration/DLStoneLantern/DLStoneLanternFolktailsIcon"
   },

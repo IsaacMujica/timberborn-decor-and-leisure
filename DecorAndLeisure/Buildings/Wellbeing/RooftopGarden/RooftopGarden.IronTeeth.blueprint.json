@@ -97,7 +97,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.RooftopGarden.DisplayName",
-    "DescriptionLocKey": "Building.RooftopGarden.Description",
+    "DescriptionLocKey": "Building.RooftopGarden.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.RooftopGarden.FlavorDescription",
     "Icon": "Buildings/Wellbeing/RooftopGarden/RooftopGardenIronTeethIcon"
   },

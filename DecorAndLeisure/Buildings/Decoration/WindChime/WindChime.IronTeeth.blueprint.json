@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.WindChime.DisplayName",
-    "DescriptionLocKey": "Building.WindChime.Description",
+    "DescriptionLocKey": "Building.WindChime.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.WindChime.FlavorDescription",
     "Icon": "Buildings/Decoration/WindChime/WindChimeIronTeethIcon"
   },

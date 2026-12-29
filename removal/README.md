@@ -37,6 +37,6 @@ dotnet build removal/SafeRemoval.csproj -c Release -p:AssemblyName=DecorAndLeisu
 
 Copy `DecorAndLeisure.SafeRemoval.dll` from `removal/bin/Release/netstandard2.1` next to the mod's `manifest.json`. Its name must stay the same, because saves hold the buildings under it.
 
-`standins.txt` has one line for each building and faction, plus a `renamed:` line for each building that got a new name in 0.31.1. This source is newer than the DLL in the released 0.31.3 and passed its tests with this map.
+`standins.txt` has one line for each building and faction, plus a `renamed:` line for each building that got a new name in 0.31.1.
 
 The code is shared by several mods, so parts of it, such as the ones for stacked buildings and ruins, are not used by Decor and Leisure.

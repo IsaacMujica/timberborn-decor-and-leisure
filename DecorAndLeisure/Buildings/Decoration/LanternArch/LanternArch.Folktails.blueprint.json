@@ -87,7 +87,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.LanternArch.DisplayName",
-    "DescriptionLocKey": "Building.LanternArch.Description",
+    "DescriptionLocKey": "Building.LanternArch.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.LanternArch.FlavorDescription",
     "Icon": "Buildings/Decoration/LanternArch/LanternArchFolktailsIcon"
   },

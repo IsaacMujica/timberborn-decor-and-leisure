@@ -199,7 +199,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.MusicPavilion.DisplayName",
-    "DescriptionLocKey": "Building.MusicPavilion.Description",
+    "DescriptionLocKey": "Building.MusicPavilion.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.MusicPavilion.FlavorDescription",
     "Icon": "Buildings/Wellbeing/MusicPavilion/MusicPavilionIronTeethIcon"
   },
@@ -321,9 +321,15 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Water"
+    ],
+    "Steps": 3
+  },
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
   },
   "MechanicalBuildingSpec": {},
   "MechanicalConnectorTargetSpec": {},

@@ -97,7 +97,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.GardenDeck.DisplayName",
-    "DescriptionLocKey": "Building.GardenDeck.Description",
+    "DescriptionLocKey": "Building.GardenDeck.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.GardenDeck.FlavorDescription",
     "Icon": "Buildings/Paths/GardenDeck/GardenDeckIronTeethIcon"
   },

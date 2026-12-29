@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.PathLamp.DisplayName",
-    "DescriptionLocKey": "Building.PathLamp.Description",
+    "DescriptionLocKey": "Building.PathLamp.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.PathLamp.FlavorDescription",
     "Icon": "Buildings/Decoration/PathLamp/PathLampIronTeethIcon"
   },

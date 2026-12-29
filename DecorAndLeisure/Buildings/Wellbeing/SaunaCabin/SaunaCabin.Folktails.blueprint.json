@@ -97,7 +97,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.SaunaCabin.DisplayName",
-    "DescriptionLocKey": "Building.SaunaCabin.Description",
+    "DescriptionLocKey": "Building.SaunaCabin.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.SaunaCabin.FlavorDescription",
     "Icon": "Buildings/Wellbeing/SaunaCabin/SaunaCabinFolktailsIcon"
   },
@@ -207,8 +207,66 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Log"
+    ],
+    "Steps": 3
+  },
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
+  },
+  "TemplateAttachmentsSpec": {
+    "Attachments": [
+      {
+        "AttachmentId": "SaunaSmoke",
+        "Prefab": "Buildings/Wellbeing/Sauna/SaunaSmoke",
+        "Parent": "#Finished",
+        "Position": {
+          "X": 1.0,
+          "Y": 0.0,
+          "Z": 1.0
+        },
+        "Rotation": {
+          "X": 0.0,
+          "Y": 270.0,
+          "Z": 0.0
+        },
+        "Scale": {
+          "X": 1.0,
+          "Y": 1.0,
+          "Z": 1.0
+        },
+        "CreateInstantly": true
+      },
+      {
+        "AttachmentId": "ChimneySmoke",
+        "Prefab": "Buildings/Food/Grill/GrillSmoke",
+        "Parent": "#Finished",
+        "Position": {
+          "X": 1.5,
+          "Y": 1.9,
+          "Z": 1.05
+        },
+        "Rotation": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "Scale": {
+          "X": 1.0,
+          "Y": 1.0,
+          "Z": 1.0
+        },
+        "CreateInstantly": true
+      }
+    ]
+  },
+  "EnterableParticleControllerSpec": {
+    "AttachmentIds": [
+      "SaunaSmoke",
+      "ChimneySmoke"
+    ]
   }
 }

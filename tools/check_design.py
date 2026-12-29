@@ -85,7 +85,7 @@ def main():
             entrance = block.get("Entrance", {})
             has_entrance = entrance.get("HasEntrance", False)
             # The picnic table keeps its full benches; beavers step over the front one
-            if has_entrance and name == "PicnicTable":
+            if has_entrance and name in ("PicnicTable", "DLPicnicTable"):
                 has_entrance = False
             if has_entrance:
                 ex = entrance["Coordinates"]["X"]
@@ -118,6 +118,7 @@ def main():
             report("WARN", "floating", model, name_)
         total_triangles, materials = 0, set()
         planes, fighting = {}, set()
+        steps = []  # entrance lane floors: (nearest y, height)
         for obj in sorted(collection.all_objects, key=lambda obj: obj.name):
             if obj.type != "MESH":
                 continue
@@ -183,6 +184,13 @@ def main():
                                     report("WARN", "z-fight", model, *pair, round(overlap[0] * overlap[1], 4))
                                     fighting.add(pair)
                         planes.setdefault((axis, sign, bucket), []).append((obj.name, offset, bounds))
+                if has_entrance and "#" not in obj.name and "Decal" not in obj.name:
+                    for t in triangles:  # up-facing faces over the entrance lane, low enough to be a floor
+                        n = (mathutils.Vector(t[1]) - mathutils.Vector(t[0])).cross(
+                            mathutils.Vector(t[2]) - mathutils.Vector(t[0]))
+                        if (n.length and n.normalized().z > .9 and .03 < t[0][2] < .3
+                                and min(v[0] for v in t) < low[0] + .5 and max(v[0] for v in t) > low[0]):
+                            steps.append((min(v[1] for v in t), t[0][2]))
                 if has_entrance:
                     if (any(inside(v, low, high) for v in vertices)
                             or any(triangle_box(t, low, high) for t in triangles)):
@@ -229,6 +237,11 @@ def main():
                                    obj.name, material.name)
             finally:
                 evaluated.to_mesh_clear()
+        if has_entrance and steps:
+            # the first raised floor a beaver meets must start at the footprint edge, so the path joins with no gap
+            y0, z0 = min(steps)
+            if y0 > .1:
+                report("WARN", "entrance-gap", model, f"floor z={z0:.2f} starts {y0:.2f} in from the edge")
         if total_triangles > 8000 or len(materials) > 8:
             report("WARN", "budget", model, total_triangles, len(materials))
         print("STATS", model, total_triangles, len(materials), flush=True)

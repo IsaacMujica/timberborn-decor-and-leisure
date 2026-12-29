@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.StreetPillar.DisplayName",
-    "DescriptionLocKey": "Building.StreetPillar.Description",
+    "DescriptionLocKey": "Building.StreetPillar.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.StreetPillar.FlavorDescription",
     "Icon": "Buildings/Decoration/StreetPillar/StreetPillarIronTeethIcon"
   },

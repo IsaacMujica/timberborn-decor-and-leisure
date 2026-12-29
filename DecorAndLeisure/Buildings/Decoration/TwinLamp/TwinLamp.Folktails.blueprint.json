@@ -87,7 +87,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.TwinLamp.DisplayName",
-    "DescriptionLocKey": "Building.TwinLamp.Description",
+    "DescriptionLocKey": "Building.TwinLamp.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.TwinLamp.FlavorDescription",
     "Icon": "Buildings/Decoration/TwinLamp/TwinLampFolktailsIcon"
   },

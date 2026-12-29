@@ -76,7 +76,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.LampWall.DisplayName",
-    "DescriptionLocKey": "Building.LampWall.Description",
+    "DescriptionLocKey": "Building.LampWall.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.LampWall.FlavorDescription",
     "Icon": "Buildings/Landscaping/LampWall/LampWallIronTeethIcon"
   },

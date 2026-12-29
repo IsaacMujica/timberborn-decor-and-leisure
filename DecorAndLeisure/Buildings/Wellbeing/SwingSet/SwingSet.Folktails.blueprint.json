@@ -101,7 +101,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.SwingSet.DisplayName",
-    "DescriptionLocKey": "Building.SwingSet.Description",
+    "DescriptionLocKey": "Building.SwingSet.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.SwingSet.FlavorDescription",
     "Icon": "Buildings/Wellbeing/SwingSet/SwingSetFolktailsIcon"
   },

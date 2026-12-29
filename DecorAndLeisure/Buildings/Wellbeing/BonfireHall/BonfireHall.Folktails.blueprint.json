@@ -195,7 +195,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.BonfireHall.DisplayName",
-    "DescriptionLocKey": "Building.BonfireHall.Description",
+    "DescriptionLocKey": "Building.BonfireHall.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.BonfireHall.FlavorDescription",
     "Icon": "Buildings/Wellbeing/BonfireHall/BonfireHallFolktailsIcon"
   },
@@ -317,8 +317,48 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Log"
+    ],
+    "Steps": 3
+  },
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
+  },
+  "TemplateAttachmentsSpec": {
+    "Attachments": [
+      {
+        "AttachmentId": "Fire",
+        "Prefab": "Buildings/Wellbeing/Campfire/CampfireFire",
+        "Parent": "#Finished",
+        "Position": {
+          "X": 1.5,
+          "Y": 0.1,
+          "Z": 1.5
+        },
+        "Rotation": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "Scale": {
+          "X": 1.0,
+          "Y": 1.0,
+          "Z": 1.0
+        },
+        "CreateInstantly": true
+      }
+    ]
+  },
+  "FireSpec": {
+    "AttachmentId": "Fire",
+    "HasLight": true
+  },
+  "IlluminatorLightObjectsSpec": {
+    "AttachmentIds": [
+      "Fire"
+    ]
   }
 }

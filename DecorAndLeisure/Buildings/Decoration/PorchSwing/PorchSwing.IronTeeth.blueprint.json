@@ -76,7 +76,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.PorchSwing.DisplayName",
-    "DescriptionLocKey": "Building.PorchSwing.Description",
+    "DescriptionLocKey": "Building.PorchSwing.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.PorchSwing.FlavorDescription",
     "Icon": "Buildings/Decoration/PorchSwing/PorchSwingIronTeethIcon"
   },

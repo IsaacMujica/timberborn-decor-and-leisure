@@ -132,7 +132,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.StoryCircle.DisplayName",
-    "DescriptionLocKey": "Building.StoryCircle.Description",
+    "DescriptionLocKey": "Building.StoryCircle.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.StoryCircle.FlavorDescription",
     "Icon": "Buildings/Wellbeing/StoryCircle/StoryCircleIronTeethIcon"
   },

@@ -201,7 +201,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.DLFerrisWheel.DisplayName",
-    "DescriptionLocKey": "Building.DLFerrisWheel.Description",
+    "DescriptionLocKey": "Building.DLFerrisWheel.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.DLFerrisWheel.FlavorDescription",
     "Icon": "Buildings/Wellbeing/DLFerrisWheel/DLFerrisWheelFolktailsIcon"
   },
@@ -380,28 +380,7 @@
     ],
     "IgnoreRotation": false
   },
-  "WindRotationAnimatorSpec": {
-    "WindRotators": [
-      {
-        "TransformName": "#FerrisRotorMisc",
-        "RotationAxis": {
-          "X": 0.0,
-          "Y": 0.0,
-          "Z": 1.0
-        },
-        "RotationSpeed": 350.0
-      }
-    ],
-    "Tower": {
-      "TransformName": "#FerrisTowerMisc",
-      "RotationAxis": {
-        "X": 0.0,
-        "Y": 1.0,
-        "Z": 0.0
-      },
-      "RotationSpeed": 150.0
-    }
-  },
-  "WeathervaneSpec": {},
-  "BlockableBuildingWindAnimatorSpec": {}
+  "MechanicalNodeAnimatorSpec": {
+    "MinSpeedMultiplier": 0.0
+  }
 }

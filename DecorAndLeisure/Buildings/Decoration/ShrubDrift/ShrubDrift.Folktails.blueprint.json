@@ -93,7 +93,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.ShrubDrift.DisplayName",
-    "DescriptionLocKey": "Building.ShrubDrift.Description",
+    "DescriptionLocKey": "Building.ShrubDrift.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.ShrubDrift.FlavorDescription",
     "Icon": "Buildings/Decoration/ShrubDrift/ShrubDriftFolktailsIcon"
   },

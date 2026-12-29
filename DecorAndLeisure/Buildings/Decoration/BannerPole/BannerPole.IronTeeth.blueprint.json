@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.BannerPole.DisplayName",
-    "DescriptionLocKey": "Building.BannerPole.Description",
+    "DescriptionLocKey": "Building.BannerPole.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.BannerPole.FlavorDescription",
     "Icon": "Buildings/Decoration/BannerPole/BannerPoleIronTeethIcon"
   },

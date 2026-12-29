@@ -209,7 +209,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.Baobab.DisplayName",
-    "DescriptionLocKey": "Building.Baobab.Description",
+    "DescriptionLocKey": "Building.Baobab.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.Baobab.FlavorDescription",
     "Icon": "Buildings/Decoration/Baobab/BaobabIronTeethIcon"
   },

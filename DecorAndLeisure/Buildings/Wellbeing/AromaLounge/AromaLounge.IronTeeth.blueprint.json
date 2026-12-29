@@ -97,7 +97,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.AromaLounge.DisplayName",
-    "DescriptionLocKey": "Building.AromaLounge.Description",
+    "DescriptionLocKey": "Building.AromaLounge.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.AromaLounge.FlavorDescription",
     "Icon": "Buildings/Wellbeing/AromaLounge/AromaLoungeIronTeethIcon"
   },
@@ -219,8 +219,14 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Extract"
+    ],
+    "Steps": 3
+  },
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
   }
 }

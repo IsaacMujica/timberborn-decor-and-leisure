@@ -325,7 +325,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.GreatBanyan.DisplayName",
-    "DescriptionLocKey": "Building.GreatBanyan.Description",
+    "DescriptionLocKey": "Building.GreatBanyan.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.GreatBanyan.FlavorDescription",
     "Icon": "Buildings/Decoration/GreatBanyan/GreatBanyanIronTeethIcon"
   },

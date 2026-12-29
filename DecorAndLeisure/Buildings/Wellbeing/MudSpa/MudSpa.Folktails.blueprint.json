@@ -105,7 +105,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.MudSpa.DisplayName",
-    "DescriptionLocKey": "Building.MudSpa.Description",
+    "DescriptionLocKey": "Building.MudSpa.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.MudSpa.FlavorDescription",
     "Icon": "Buildings/Wellbeing/MudSpa/MudSpaFolktailsIcon"
   },
@@ -219,8 +219,45 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Dirt",
+      "Water"
+    ],
+    "Steps": 3
+  },
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
+  },
+  "TemplateAttachmentsSpec": {
+    "Attachments": [
+      {
+        "AttachmentId": "Bubbles",
+        "Prefab": "Buildings/Wellbeing/MudPit/MudPitBubbles",
+        "Parent": "#Finished",
+        "Position": {
+          "X": 1.0,
+          "Y": 0.47,
+          "Z": 1.05
+        },
+        "Rotation": {
+          "X": 90.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "Scale": {
+          "X": 0.6,
+          "Y": 0.6,
+          "Z": 0.6
+        },
+        "CreateInstantly": true
+      }
+    ]
+  },
+  "EnterableParticleControllerSpec": {
+    "AttachmentIds": [
+      "Bubbles"
+    ]
   }
 }

@@ -79,7 +79,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.Topiary.DisplayName",
-    "DescriptionLocKey": "Building.Topiary.Description",
+    "DescriptionLocKey": "Building.Topiary.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.Topiary.FlavorDescription",
     "Icon": "Buildings/Decoration/Topiary/TopiaryIronTeethIcon"
   },

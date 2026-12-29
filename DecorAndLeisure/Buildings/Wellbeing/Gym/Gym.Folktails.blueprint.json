@@ -207,7 +207,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.Gym.DisplayName",
-    "DescriptionLocKey": "Building.Gym.Description",
+    "DescriptionLocKey": "Building.Gym.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.Gym.FlavorDescription",
     "Icon": "Buildings/Wellbeing/Gym/GymFolktailsIcon"
   },
@@ -360,9 +360,11 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Extract"
+    ],
+    "Steps": 3
   },
   "BlockObjectNavMeshSettingsSpec": {
     "NoAutoWalls": false,

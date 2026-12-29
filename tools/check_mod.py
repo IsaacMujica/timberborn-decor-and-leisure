@@ -11,7 +11,7 @@ Checks:
   4. no blueprint has power (MechanicalNodeSpec) together with WaterObjectSpec (crashed the load on 2026-12-19)
   5. every model, construction stage and icon the blueprint points to exists
   6. every material name inside every .timbermesh is a Material in resources.assets (a wrong name breaks the model)
-  7. lit parts (WindowsAtlas.*) have their UVs inside the glowing window area u 0.30-0.60, v 0.28-0.95
+  7. lit parts (WindowsAtlas.*) have their UVs inside the lit glass block u 0.75-0.90, v 0.05-0.23 (lit on both factions' atlases)
   8. every building that consumes goods has a supply surface spec, and its model has that node (a missing node
      would throw in GoodConsumingAttractionSurfaceController.UpdateSurface)
   9. every material of a faction's model is in that faction's MaterialCollection (Common + faction + this mod's
@@ -121,22 +121,29 @@ for p in glob.glob(f"{ROOT}/Buildings/**/*.timbermesh", recursive=True):
             bad.append(f"{n}: material {mat} not in the {f} material collection")
         if mat.startswith("WindowsAtlas") and uvs:
             lit += 1
-            if any(not (0.30 <= u <= 0.60 and 0.28 <= v <= 0.95) for u, v in uvs):
+            if any(not (0.75 <= u <= 0.985 and 0.05 <= v <= 0.23) for u, v in uvs):  # u to 0.985: remap_textures.py fits glass to the whole plain pane, u .77-.98 v .055-.185 (2026-12-27)
                 bad.append(f"{n}: lit part UV outside the window area")
 assert lit, "no lit submesh was checked: the UV check is not running"
 
 surfaced = 0
 for p in glob.glob(f"{ROOT}/Buildings/**/*.blueprint.json", recursive=True):
     d, n = load(p), os.path.basename(p)
-    sc = d.get("GoodConsumingAttractionSurfaceControllerSpec")
-    if "GoodConsumingBuildingSpec" in d and not sc:
-        bad.append(f"{n}: consumes goods but has no supply store surface spec")
-    if sc:
+    sl = d.get("DecorAndLeisureSupplyLevelsSpec")
+    if "GoodConsumingBuildingSpec" in d and not sl:
+        bad.append(f"{n}: consumes goods but has no supply levels spec")
+    rs = d.get("UncoveredModelSwitcherSpec")
+    if sl or rs:
         m = model_pb2.Model()
         m.ParseFromString(zlib.decompress(open(os.path.join(ROOT, d["Children"]["#Finished"]["TimbermeshSpec"]["Model"] + ".timbermesh"), "rb").read()))
+        names = {x.name for x in m.nodes}
+    if sl:
         surfaced += 1
-        if sc["SurfaceName"] not in {x.name for x in m.nodes}:
-            bad.append(f"{n}: model has no node {sc['SurfaceName']}")
+        for g in sl["GoodIds"]:
+            for k in range(1, sl["Steps"] + 1):
+                if f"#Supply{g}Fill{k}Misc" not in names:
+                    bad.append(f"{n}: model has no node #Supply{g}Fill{k}Misc")
+    if rs and rs["FullModelName"] not in names:
+        bad.append(f"{n}: model has no roof node {rs['FullModelName']}")
 assert surfaced, "no supply surface was checked"
 
 # a second top-level def with the same name silently replaces the first for every model that calls it

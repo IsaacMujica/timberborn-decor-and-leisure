@@ -1,6 +1,6 @@
 {
-  "Name": "Decor and Leisure",
-  "Version": "0.31.3",
+  "Name": "More Leisure & Decor",
+  "Version": "0.38.3",
   "Id": "Isaac.DecorAndLeisure",
   "MinimumGameVersion": "1.1.2.9",
   "Description": "Extra decorative and leisure buildings for both factions.",
@@ -9,6 +9,10 @@
     {
       "Id": "LocalAI.TimberbornBetterToolbar",
       "MinimumVersion": "0.6.8.0"
+    },
+    {
+      "Id": "LocalAI.BeaverKit",
+      "MinimumVersion": "0.8.1.0"
     }
   ]
 }

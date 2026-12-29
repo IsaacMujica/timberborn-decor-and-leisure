@@ -203,7 +203,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.Hospital.DisplayName",
-    "DescriptionLocKey": "Building.Hospital.Description",
+    "DescriptionLocKey": "Building.Hospital.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.Hospital.FlavorDescription",
     "Icon": "Buildings/Wellbeing/Hospital/HospitalIronTeethIcon"
   },
@@ -318,9 +318,15 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Extract"
+    ],
+    "Steps": 3
+  },
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
   },
   "EnterableIlluminatorSpec": {},
   "StatusHidingEnterableSpec": {},

@@ -4,7 +4,7 @@ Run: python build_blueprints.py <mod_root>
 Structure follows the official BerryJam template; spec field names match game 1.1.2.9 blueprints.
 First batch reuses stock needs only (variety, no extra wellbeing).
 """
-import json, os, sys
+import json, os, re, sys
 
 ROOT = sys.argv[1]
 FACTIONS = ["Folktails", "IronTeeth"]
@@ -28,6 +28,38 @@ NAVFREE = {"BlockObjectNavMeshSettingsSpec": {"NoAutoWalls": True, "GenerateFloo
 
 
 LIGHT = {"NightTimeLightControllerSpec": {}, "CustomizableIlluminatorSpec": {}}  # stock Lantern set
+
+
+def attach(aid, prefab, pos, rot_y=0.0, scale=1.0, rot_x=0.0):
+    """One stock TemplateAttachmentsSpec entry (stock prefabs used by path, like stock buildings do).
+    pos is Unity space: X = model x, Y = height, Z = model y."""
+    return {"AttachmentId": aid, "Prefab": prefab, "Parent": "#Finished",
+            "Position": {"X": pos[0], "Y": pos[1], "Z": pos[2]}, "Rotation": {"X": rot_x, "Y": rot_y, "Z": 0.0},
+            "Scale": {"X": scale, "Y": scale, "Z": scale}, "CreateInstantly": True}
+
+
+FACTION_TAG = {"Folktails": "Folktails", "IronTeeth": "Iron Teeth"}
+
+
+def faction_text(desc, f):
+    """Keep only faction f's parts of a shared description: "(Iron Teeth: x)" asides and "Folktails: ..." sentences."""
+    mine = FACTION_TAG[f]
+    other = [t for k, t in FACTION_TAG.items() if k != f][0]
+    desc = re.sub(r"\s*\((%s): ([^)]*)\)" % re.escape(other), "", desc)
+    desc = re.sub(r"\s*\((%s): ([^)]*)\)" % re.escape(mine), r", \2", desc)
+    out = []
+    for s in re.split(r"(?<=\.)\s+", desc.strip()):
+        m = re.match(r"(Folktails|Iron Teeth): (.*)", s)
+        if not m:
+            out.append(s)
+        elif m.group(1) == mine:
+            out.append(m.group(2)[:1].upper() + m.group(2)[1:])
+    return " ".join(out)
+
+
+assert faction_text("A. Folktails: satisfies X. Iron Teeth: satisfies Y.", "IronTeeth") == "A. Satisfies Y."
+assert faction_text("Oak (Iron Teeth: on steel). B.", "Folktails") == "Oak. B."
+assert faction_text("Oak (Iron Teeth: on steel). B.", "IronTeeth") == "Oak, on steel. B."
 
 
 def DAM(height, levee=False):
@@ -57,6 +89,8 @@ def wind_specs(rotor, tower, rotor_axis):
 FREE_TOP = "Floor, Bottom, Corners, Path, Middle"
 # Hours of supply a building stores on site (stock uses 20 to 100; the Decontamination Pod uses 100).
 SUPPLY_HOURS = 100  # every occupation but "Top": wall panels share these tiles
+# roof parts are one '#RoofMisc' node (build_models ROOF_SPLIT): hidden while the player views this building's floors
+ROOF_SPLIT = {"Bathhouse", "MudSpa", "SaunaCabin", "BonfireHall", "MusicPavilion", "AromaLounge", "TonicBar", "Hospital", "BerryStall", "Lookout"}
 
 BUILDINGS = {
     "PlanterBox": dict(size=(1, 1, 1), radius=1, need="Shrub", points=0.64, order=12, science=60,
@@ -135,10 +169,10 @@ BUILDINGS = {
                                                                  "EdgeGroups": [], "UnblockedCoordinates": [],
                                                                  "BlockedEdges": []}},
                        colliders=[box(1.0, 0.94, 1.0, 2.0, 0.1, 2.0)]),
-    "BerryStall": dict(kind="attraction", folder="Wellbeing", group="Wellbeing", size=(2, 2, 1), need="Campfire",
-                       points=0.6, order=14, science=300, capacity=3, cost=[("Log", 10), ("Plank", 10)],
+    "BerryStall": dict(kind="foodstall", folder="Wellbeing", group="Wellbeing", size=(2, 2, 1),
+                       order=14, science=300, capacity=3, cost=[("Log", 10), ("Plank", 10)],
                        occupations="Bottom, Corners, Path, Middle", entrance=(0, -1, 0), access=(0.5, 0.0, 0.3),
-                       slot=("Spot", "ForcedIdle"), consumes=[("Berries", 0.1)],
+                       slot=("Spot", "ForcedIdle"),
                        colliders=[box(1.0, 0.3, 1.5, 1.9, 0.6, 0.9), box(1.0, 1.4, 1.45, 2.1, 0.2, 1.2)]),
     "FlowerArch": dict(size=(1, 1, 2), radius=2, need="Shrub", points=0.64, order=16, science=120,
                        cost=[("Log", 4), ("Plank", 4)], occupations="Top, Corners", upper="Top, Corners",
@@ -276,6 +310,9 @@ BUILDINGS = {
                       order=92, science=1200, capacity=8, cost=[("Log", 40), ("Plank", 40), ("Gear", 15)],
                       occupations="Bottom, Top, Corners, Path, Middle", upper="All",
                       entrance=(1, -1, 0), access=(1.5, 0.0, 0.3), slots=[("Seat", "Sitting"), ("Float", "Floating")],
+                      extra={"TemplateAttachmentsSpec": {"Attachments": [
+                          attach("SaunaSmoke", "Buildings/Wellbeing/Sauna/SaunaSmoke", (0.45, 0.7, 1.6), 270.0)]},  # from the stove
+                          "EnterableParticleControllerSpec": {"AttachmentIds": ["SaunaSmoke"]}},
                       colliders=[box(1.5, 0.97, 1.5, 3.0, 1.94, 3.0)]),
     "HotSpring": dict(kind="attraction", folder="Wellbeing", group="Wellbeing", size=(3, 3, 1),
                       consumes=[("Water", 0.3)],
@@ -289,38 +326,47 @@ BUILDINGS = {
                    consumes=[("Dirt", 0.3), ("Water", 0.1)], need="MudPit", need_by={"IronTeeth": "MudBath"},
                    points=0.6, order=152, science=900, capacity=4, cost=[("Log", 20), ("Plank", 15), ("Gear", 5)],
                    occupations="Bottom, Corners, Path, Middle", entrance=(0, -1, 0), access=(0.5, 0.0, 0.3),
-                   slots=[("Float", "Floating")], colliders=[box(1.0, 0.25, 1.0, 2.0, 0.5, 2.0)]),
+                   slots=[("Float", "Floating")], colliders=[box(1.0, 0.25, 1.0, 2.0, 0.5, 2.0)],
+                   # stock Mud Pit bubbles (stock: rotation X 90); they run while beavers are in the mud
+                   extra={"TemplateAttachmentsSpec": {"Attachments": [
+                       attach("Bubbles", "Buildings/Wellbeing/MudPit/MudPitBubbles", (1.0, 0.47, 1.05), 0.0, 0.6, 90.0)]},
+                       "EnterableParticleControllerSpec": {"AttachmentIds": ["Bubbles"]}}),
     "MudRing": dict(kind="attraction", folder="Wellbeing", group="Wellbeing", size=(3, 3, 1),
                     consumes=[("Dirt", 0.4)], need="MudPit", need_by={"IronTeeth": "ExercisePlaza"}, points=0.6,
                     order=153, science=700, capacity=6, cost=[("Log", 30), ("Plank", 10)],
                     occupations="Bottom, Corners, Path, Middle", entrance=(1, -1, 0), access=(1.5, 0.0, 0.3),
-                    slots=[("Seat", "Sitting")],
-                    extra={"PatrollingSlotInitializerSpec": {"PatrollingSlots": [
-                        {"BaseMovementSpeed": 0.5, "MaxRandomDeviationOfMovementSpeed": 0.1, "SlotKeyword": "Walk",
-                         "Animation": "Walking", "WaterSlot": False}]}},
+                    # fixed spots in the mud and a rinse post, no walking slots
+                    slots=[("Seat", "Sitting"), ("Float", "Floating"), ("Rinse", "Showering")],
+                    extra={"TemplateAttachmentsSpec": {"Attachments": [
+                        attach("Bubbles", "Buildings/Wellbeing/MudPit/MudPitBubbles", (1.5, 0.2, 1.95), 0.0, 0.8, 90.0)]},
+                        "EnterableParticleControllerSpec": {"AttachmentIds": ["Bubbles"]}},
                     colliders=[box(1.5, 0.1, 1.5, 3.0, 0.2, 3.0)]),
     "SaunaCabin": dict(kind="attraction", folder="Wellbeing", group="Wellbeing", size=(2, 2, 1),
                        consumes=[("Log", 0.15)], need="Sauna", need_by={"IronTeeth": "Brazier"}, points=0.6,
                        order=91, science=250, capacity=4, cost=[("Log", 15), ("Plank", 10)],
                        occupations="Bottom, Top, Corners, Path, Middle", entrance=(0, -1, 0), access=(0.5, 0.0, 0.3),
+                       extra={"TemplateAttachmentsSpec": {"Attachments": [
+                           attach("SaunaSmoke", "Buildings/Wellbeing/Sauna/SaunaSmoke", (1.0, 0.0, 1.0), 270.0),
+                           attach("ChimneySmoke", "Buildings/Food/Grill/GrillSmoke", (1.5, 1.9, 1.05))]},
+                           "EnterableParticleControllerSpec": {"AttachmentIds": ["SaunaSmoke", "ChimneySmoke"]}},
                        colliders=[box(1.0, 0.6, 1.1, 2.0, 1.2, 1.8)]),
     "BonfireHall": dict(kind="attraction", folder="Wellbeing", group="Wellbeing", size=(3, 3, 2),
                         consumes=[("Log", 0.3)], need="Campfire", need_by={"IronTeeth": "Brazier"}, points=0.6,
                         order=13, science=400, capacity=8, cost=[("Log", 40), ("Plank", 20)],
                         occupations="Bottom, Corners, Path, Middle", upper="Corners",
                         entrance=(1, -1, 0), access=(1.5, 0.0, 0.3),
+                        extra={"TemplateAttachmentsSpec": {"Attachments": [
+                            attach("Fire", "Buildings/Wellbeing/Campfire/CampfireFire", (1.5, 0.1, 1.5))]},
+                            "FireSpec": {"AttachmentId": "Fire", "HasLight": True},
+                            "IlluminatorLightObjectsSpec": {"AttachmentIds": ["Fire"]}},
                         colliders=[box(1.5, 1.6, 1.5, 3.2, 0.4, 3.2), box(1.5, 0.2, 1.5, 1.0, 0.4, 1.0)]),
     "FerrisWheel": dict(kind="attraction", folder="Wellbeing", group="Wellbeing", size=(3, 2, 3), power=200,
                         need="Carousel", need_by={"IronTeeth": "WindTunnel"}, points=0.6, order=112, science=900,
                         capacity=4, cost=[("Plank", 40), ("Gear", 30), ("MetalBlock", 10)],
                         occupations="Bottom, Corners, Path, Middle", upper="Middle",
                         entrance=(1, -1, 0), access=(1.5, 0.0, 0.3),
-                        # powered buildings already get their own water object (stock Carousel has no water specs);
-                        # a second WaterObjectSpec crashed the load (2026-12-19 02:55), so keep only the wind parts
-                        extra_by={f: {k: v for k, v in wind_specs("#FerrisRotorMisc", "#FerrisTowerMisc",
-                                                                   {"X": 0.0, "Y": 0.0, "Z": 1.0}).items()
-                                      if k not in ("WaterObjectSpec", "FloodableBuildingSpec", "BlockableFloodableObjectSpec")}
-                                  for f in ("Folktails", "IronTeeth")},
+                        # baked spin animation driven by power, like the stock Carousel: it stops without power
+                        extra={"MechanicalNodeAnimatorSpec": {"MinSpeedMultiplier": 0.0}},
                         colliders=[box(1.5, 1.6, 1.0, 2.8, 2.8, 0.3), box(1.5, 0.1, 0.6, 2.0, 0.2, 1.0)]),
     "MusicPavilion": dict(kind="attraction", folder="Wellbeing", group="Wellbeing", size=(3, 3, 2), power=100,
                           need="DanceHall", need_by={"IronTeeth": "DancePit"}, points=0.6, order=114,
@@ -525,7 +571,7 @@ BALANCE = {
                 "IronTeeth": dict(cost=[("Log", 20), ("Plank", 10), ("Dirt", 20)])},
     "BonfireHall": {"all": dict(consumes=[("Log", 0.1)], science=200, capacity=12, need_by={"IronTeeth": "Campfire"})},
     "SaunaCabin": {"all": dict(need_by={"IronTeeth": "Massager"})},
-    "BerryStall": {"all": dict(consumes=[("Berries", 0.05)], capacity=6, science=150)},
+    "BerryStall": {"all": dict(capacity=6, science=150)},
     "Bathhouse": {"all": dict(capacity=12, science=500),
                   "IronTeeth": dict(cost=[("Log", 40), ("TreatedPlank", 30), ("Gear", 15)])},
     "Lookout": {"all": dict(capacity=12, science=150)},
@@ -691,7 +737,7 @@ LOC = {
                           "\"Closer to the sun, farther from the floods.\""),
         "GardenDeck": ("Garden Deck", "A raised deck on overgrown stilts. Beavers can walk and build on top of it.",
                        "\"The ivy holds it up. The planks are just for show.\""),
-        "BerryStall": ("Berry Stall", "A little stand where beavers meet over a handful of berries. Uses Berries. Satisfies the same need as a Campfire.",
+        "BerryStall": ("Berry Stall", "A street-food stand. Haulers stock it with up to 3 foods you pick in its panel, and hungry beavers eat there.",
                        "\"First handful is free. The gossip costs extra.\""),
         "FlowerArch": ("Flower Arch", "An arch that stands over a path, letting beavers walk right through it. Satisfies the same need as a Shrub.",
                        "\"Walk under it twice and you are officially in a good mood.\""),
@@ -728,7 +774,7 @@ LOC = {
         "MudRing": ('Mud Ring', 'A roped ring full of mud where beavers wade and wrestle while the others cheer from the benches. Uses Dirt. Folktails: satisfies the Mud Pit need. Iron Teeth: satisfies the Exercise Plaza need.', '"No winners, only very muddy beavers."'),
         "SaunaCabin": ('Sauna Cabin', 'A small log cabin with a wood stove. Uses Logs. Folktails: satisfies the Sauna need. Iron Teeth: satisfies the Massager need.', '"Throw another log on. And another."'),
         "BonfireHall": ('Bonfire Hall', 'A big roof over a fire pit, with benches all around. Uses Logs. Satisfies the Campfire need.', '"Rain or shine, the fire is always on."'),
-        "FerrisWheel": ('Ferris Wheel', 'A small wheel with gondolas that turns in the wind. Needs power. Folktails: satisfies the Carousel need. Iron Teeth: satisfies the Wind Tunnel need.', '"From the top you can see the next drought coming. Best not to look."'),
+        "FerrisWheel": ('Ferris Wheel', 'A small wheel with gondolas that turns while it has power. Needs power. Folktails: satisfies the Carousel need. Iron Teeth: satisfies the Wind Tunnel need.', '"From the top you can see the next drought coming. Best not to look."'),
         "MusicPavilion": ('Music Pavilion', 'A round stage under a domed roof, with a powered music box. Needs power. Folktails: beavers dance here and it satisfies the Dance Hall need. Iron Teeth: beavers jump here and it satisfies the Dance Pit need and uses Water.', '"It only knows three songs. Everybody knows all three."'),
         "AromaLounge": ('Aroma Lounge', 'Cushions, hanging plants and burners of fragrant extract. Uses Extract. Folktails: satisfies the Contemplation Spot need. Iron Teeth: satisfies the Massager need.', '"Breathe in. Breathe out. Forget the river for a while."'),
         "TonicBar": ('Tonic Bar', 'A counter with stools that serves fizzy tonics. Folktails: brews them from Extract and satisfies the Agora need. Iron Teeth: a powered mixer churns them (needs power) and it satisfies the Motivatorium need.', '"One tonic and you will have opinions about everything."'),
@@ -762,7 +808,7 @@ LOC = {
         "RoofSawtooth": ('Sawtooth Roof', 'A workshop roof with three glass strips that glow at night, for roof-ready buildings. Satisfies the Roof need nearby, like the stock roofs.', '"More light inside, more style outside."'),
         "RoofGarden": ('Garden Roof', 'A flat roof with shrubs and a bench, for roof-ready buildings. Satisfies the Roof need nearby, like the stock roofs.', '"Grow up, not out."'),
         "OpenWard": ('Open-Air Ward', 'A cheap field ward: beds under small awnings in the open air, so you can watch your beavers heal. Treats injuries only, twice as fast as a Medical Bed, for up to four beavers, and needs no medicine. Its flat roof can hold a roof or paths.', '"Fresh air is half the cure."'),
-        "Hospital": ('Hospital', 'A ward with six beds: the next step after the Medical Bed. Heals injuries twice as fast and also treats badwater contamination. Medicine like the stock cures: Antidote for Folktails, Extract for Iron Teeth.', '"Rest, broth and a very strict nurse."'),
+        "Hospital": ('Hospital', 'A ward with six beds: the next step after the Medical Bed. Heals injuries twice as fast and also treats badwater contamination. Folktails: uses Antidote as medicine. Iron Teeth: uses Extract as medicine.', '"Rest, broth and a very strict nurse."'),
         "Gym": ('Beaver Gym', 'One stop for fitness and grooming: teeth grindstones, scratching posts, a tail-painting chair and a jogging lane. A visit sharpens teeth and satisfies the Scratcher and Detailer needs (Iron Teeth: also the Exercise Plaza need). Uses Extract for the paint.', '"Sharp teeth, clean back, fancy tail. Ready for anything."'),
         "PlanterBench": ('Planter Bench', 'A bench for two between two planters. Beavers rest here, and it satisfies the same need as a Shrub.', '"Sit among the leaves and pretend you are a shrub."'),
     },
@@ -795,7 +841,7 @@ LOC = {
                           "\"Más cerca del sol, más lejos de las crecidas.\""),
         "GardenDeck": ("Terraza de jardín", "Una plataforma elevada sobre pilotes cubiertos de hiedra. Se puede caminar y construir encima.",
                        "\"La hiedra la sostiene. Las tablas son de adorno.\""),
-        "BerryStall": ("Puesto de bayas", "Un puestito donde los castores se juntan con un puñado de bayas. Usa Bayas. Satisface la misma necesidad que una Fogata.",
+        "BerryStall": ("Puesto de bayas", "Un puesto de comida callejera. Los acarreadores lo llenan con hasta 3 comidas que eliges en su panel, y los castores con hambre comen ahí.",
                        "\"El primer puñado es gratis. El chisme se cobra aparte.\""),
         "FlowerArch": ("Arco de flores", "Un arco que se levanta sobre un camino; los castores pueden pasar por debajo. Satisface la misma necesidad que un Arbusto.",
                        "\"Pasa dos veces por debajo y ya estás de buen humor.\""),
@@ -832,7 +878,7 @@ LOC = {
         "MudRing": ('Ring de barro', 'Un ring con cuerdas lleno de barro donde los castores chapotean y luchan mientras los demás animan desde las bancas. Usa Tierra. Folktails: satisface la necesidad de Fosa de barro. Iron Teeth: satisface la necesidad de Plaza de ejercicio.', '"No hay ganadores, solo castores muy embarrados."'),
         "SaunaCabin": ('Cabaña sauna', 'Una pequeña cabaña de troncos con estufa de leña. Usa Troncos. Folktails: satisface la necesidad de Sauna. Iron Teeth: satisface la necesidad de Masajeador.', '"Echa otro tronco. Y otro."'),
         "BonfireHall": ('Salón de la fogata', 'Un gran techo sobre un fogón, con bancas alrededor. Usa Troncos. Satisface la necesidad de Fogata.', '"Llueva o haga sol, el fuego siempre está encendido."'),
-        "FerrisWheel": ('Noria', 'Una pequeña noria con góndolas que gira con el viento. Necesita energía. Folktails: satisface la necesidad de Carrusel. Iron Teeth: satisface la necesidad de Túnel de viento.', '"Desde arriba se ve venir la próxima sequía. Mejor no mirar."'),
+        "FerrisWheel": ('Noria', 'Una pequeña noria con góndolas que gira mientras tiene energía. Necesita energía. Folktails: satisface la necesidad de Carrusel. Iron Teeth: satisface la necesidad de Túnel de viento.', '"Desde arriba se ve venir la próxima sequía. Mejor no mirar."'),
         "MusicPavilion": ('Pabellón de música', 'Un escenario redondo bajo un techo de cúpula, con una caja de música con energía. Necesita energía. Folktails: los castores bailan y satisface la necesidad de Salón de baile. Iron Teeth: los castores saltan y satisface la necesidad de Fosa de baile y usa Agua.', '"Solo sabe tres canciones. Todos se saben las tres."'),
         "AromaLounge": ('Salón de aromas', 'Cojines, plantas colgantes y quemadores de extracto aromático. Usa Extracto. Folktails: satisface la necesidad de Lugar de contemplación. Iron Teeth: satisface la necesidad de Masajeador.', '"Inhala. Exhala. Olvida el río un rato."'),
         "TonicBar": ('Bar de tónicos', 'Una barra con taburetes que sirve tónicos burbujeantes. Folktails: los prepara con Extracto y satisface la necesidad de Ágora. Iron Teeth: una mezcladora a motor los bate (necesita energía) y satisface la necesidad de Motivatorio.', '"Un tónico y tendrás opinión sobre todo."'),
@@ -866,7 +912,7 @@ LOC = {
         "RoofSawtooth": ('Techo de diente de sierra', 'Un techo de taller con tres franjas de vidrio que brillan de noche, para edificios preparados para techos. Satisface la necesidad de Techo cerca, como los techos del juego.', '"Más luz dentro, más estilo fuera."'),
         "RoofGarden": ('Techo jardín', 'Un techo plano con arbustos y un banco, para edificios preparados para techos. Satisface la necesidad de Techo cerca, como los techos del juego.', '"Crecer hacia arriba, no hacia los lados."'),
         "OpenWard": ('Sala al aire libre', 'Una sala de campaña barata: camas bajo pequeños toldos al aire libre, para ver cómo se curan tus castores. Solo trata heridas, el doble de rápido que una Cama médica, hasta cuatro castores, y no necesita medicina. Su techo plano puede llevar un techo o caminos.', '"El aire fresco es media cura."'),
-        "Hospital": ('Hospital', 'Una sala con seis camas: el siguiente paso después de la Cama médica. Cura las heridas el doble de rápido y también trata la contaminación por agua mala. Medicina como las curas del juego: Antídoto para Folktails, Extracto para Iron Teeth.', '"Reposo, caldo y una enfermera muy estricta."'),
+        "Hospital": ('Hospital', 'Una sala con seis camas: el siguiente paso después de la Cama médica. Cura las heridas el doble de rápido y también trata la contaminación por agua mala. Folktails: usa Antídoto como medicina. Iron Teeth: usa Extracto como medicina.', '"Reposo, caldo y una enfermera muy estricta."'),
         "Gym": ('Gimnasio castor', 'Todo en uno para el estado físico y el aseo: piedras de afilar dientes, postes rascadores, una silla para pintar colas y una pista para trotar. Una visita afila los dientes y satisface las necesidades de Rascador y Detallista (Iron Teeth: también la de Plaza de ejercicio). Usa Extracto para la pintura.', '"Dientes afilados, espalda limpia, cola elegante. Listo para todo."'),
         "PlanterBench": ('Banco con jardineras', 'Un banco para dos entre dos jardineras. Los castores descansan aquí, y satisface la misma necesidad que un Arbusto.', '"Siéntate entre las hojas y finge que eres un arbusto."'),
     },
@@ -973,7 +1019,7 @@ def blueprint(name, f, d):
                                      "CustomPivot": {"HasCustomPivot": False, "Coordinates": {"X": 0.0, "Y": 0.0, "Z": 0.0}},
                                      "CanBeAttachedToTerrainSide": False, "DevModeTool": False},
         "LabeledEntitySpec": {"DisplayNameLocKey": f"Building.{own_name(name)}.DisplayName",
-                              "DescriptionLocKey": f"Building.{own_name(name)}.Description",
+                              "DescriptionLocKey": f"Building.{own_name(name)}.{f}.Description",
                               "FlavorDescriptionLocKey": f"Building.{own_name(name)}.FlavorDescription",
                               "Icon": f"{folder}/{own_name(name)}{f}Icon"},
         "ConstructionSiteProgressVisualizerSpec": {"ProgressThresholds": [0.0]},
@@ -991,9 +1037,12 @@ def blueprint(name, f, d):
     needs = d.get("needs_by", {}).get(f) or d.get("needs") or [(d.get("need_by", {}).get(f, d.get("need")), d.get("points", 0))]
     effect = [{"NeedId": e[0], "PointsPerHour": e[1], "SatisfyToMaxValue": len(e) > 2 and e[2]} for e in needs]
     slots = d.get("slots_by", {}).get(f) or d.get("slots") or [d.get("slot", ("Seat", "Sitting"))]
-    if d.get("kind") == "attraction":  # same spec set as the stock seated attractions (Campfire)
+    if d.get("kind") in ("attraction", "foodstall"):  # same spec set as the stock seated attractions (Campfire)
+        if d["kind"] == "attraction":
+            bp["AttractionSpec"] = {"Effects": effect}
+        else:  # Hunger street food: eating at a stocked inventory (DecorAndLeisure.Visuals FoodStall)
+            bp["DecorAndLeisureFoodStallSpec"] = {"Slots": 3, "AmountPerSlot": 10, "DefaultGood": "Berries"}
         bp.update({
-            "AttractionSpec": {"Effects": effect},
             "FixedSlotManagerSpec": {},
             "TransformSlotInitializerSpec": {"Slots": [{"SlotKeyword": k, "Animation": a, "Inanimate": False,
                                                         "RandomizeYRotation": False, "WaterSlot": False} for k, a in slots]},
@@ -1046,8 +1095,10 @@ def blueprint(name, f, d):
         bp["GoodConsumingAttractionSpec"] = {}
         bp["GoodConsumingBuildingSpec"] = {"FullInventoryWorkHours": SUPPLY_HOURS, "ConsumedGoods": [
             {"GoodId": g, "GoodPerHour": r} for g, r in consumes]}
-        # the model's supply stores show their goods only while the building has supply (build_models SUPPLY_STORES)
-        bp["GoodConsumingAttractionSurfaceControllerSpec"] = {"SurfaceName": "#SupplyGoodsMisc", "AttachmentIds": []}
+        # the model's supply stores show 1-3 steps of goods for the real stock (DecorAndLeisure.Visuals SupplyLevels)
+        bp["DecorAndLeisureSupplyLevelsSpec"] = {"GoodIds": [g for g, r in consumes], "Steps": 3}
+    if name in ROOF_SPLIT and not (name == "Lookout" and f != "Folktails"):  # Iron Teeth lookout has no roof
+        bp["UncoveredModelSwitcherSpec"] = {"FullModelName": "#RoofMisc", "UncoveredModelName": "#RoofUncoveredMisc"}
     if d.get("power"):  # stock MudBath / Carousel power set; shafts connect under every ground tile and at the edges
         bp.update({"MechanicalBuildingSpec": {}, "MechanicalConnectorTargetSpec": {}, "EnterableIlluminatorSpec": {},
                    "MechanicalNodeSpec": {"PowerOutput": 0, "PowerInput": d["power"], "IsShaft": False},
@@ -1103,7 +1154,7 @@ CHILD_ANIMATIONS = {"Dancing", "Detailing", "Exercising", "Floating", "FloatingS
 
 # Own toolbar group, used only when Better Toolbar is missing (toolbar-group/ToolbarGroup.cs moves the buildings there;
 # blueprints keep the game's groups).
-GROUP_NAME = {"enUS": "Decor and Leisure", "esES": "Decoración y ocio"}
+GROUP_NAME = {"enUS": "More Leisure & Decor", "esES": "Decoración y ocio"}
 
 
 def group_icon(raw):
@@ -1128,12 +1179,19 @@ def group_icon(raw):
 
 def main():
     move_clash_folders()
-    write("manifest.json", {"Name": "Decor and Leisure", "Version": "0.31.3", "Id": "Isaac.DecorAndLeisure",
+    write("manifest.json", {"Name": "More Leisure & Decor", "Version": "0.38.3", "Id": "Isaac.DecorAndLeisure",
                             "MinimumGameVersion": "1.1.2.9",
                             "Description": "Extra decorative and leisure buildings for both factions.",
                             "RequiredMods": [],
-                            # optional, so that it loads first and its filters can apply
-                            "OptionalMods": [{"Id": "LocalAI.TimberbornBetterToolbar", "MinimumVersion": "0.6.8.0"}]})
+                            # List Better Toolbar as optional where its sub-groups apply
+                            "OptionalMods": [{"Id": "LocalAI.TimberbornBetterToolbar", "MinimumVersion": "0.6.8.0"},
+                                             # building animations (bathe, wallow, sweat, claw, eat); without it the stock poses play
+                                             {"Id": "LocalAI.BeaverKit", "MinimumVersion": "0.8.1.0"}]})
+    # Beaver Kit action files (one log warning each without Beaver Kit); sources in beaver-actions
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "beaver-actions")
+    for fn in sorted(os.listdir(src)):
+        with open(os.path.join(src, fn), encoding="utf-8") as fh:
+            write(f"BeaverActions/{fn}", json.load(fh))
     for f in FACTIONS:
         paths = []
         for name, d in BUILDINGS.items():
@@ -1171,7 +1229,8 @@ def main():
             w.writerow(["ID", "Text", "Comment"])
             for name, (disp, desc, flavor) in texts.items():
                 w.writerow([f"Building.{own_name(name)}.DisplayName", disp, ""])
-                w.writerow([f"Building.{own_name(name)}.Description", desc, ""])
+                for f in FACTIONS:
+                    w.writerow([f"Building.{own_name(name)}.{f}.Description", faction_text(desc, f), ""])
                 w.writerow([f"Building.{own_name(name)}.FlavorDescription", flavor, ""])
             w.writerow(["DecorAndLeisure.ToolGroup", GROUP_NAME[lang], ""])
     # self-check: every model and icon a blueprint points to exists

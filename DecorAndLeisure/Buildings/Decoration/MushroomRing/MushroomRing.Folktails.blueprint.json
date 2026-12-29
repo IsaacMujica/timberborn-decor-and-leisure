@@ -93,7 +93,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.MushroomRing.DisplayName",
-    "DescriptionLocKey": "Building.MushroomRing.Description",
+    "DescriptionLocKey": "Building.MushroomRing.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.MushroomRing.FlavorDescription",
     "Icon": "Buildings/Decoration/MushroomRing/MushroomRingFolktailsIcon"
   },

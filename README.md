@@ -1,8 +1,10 @@
-# Decor and Leisure
+# More Leisure & Decor
 
-Decor and Leisure is a Timberborn mod with 71 decorations, plants, great trees and leisure buildings for Folktails and Iron Teeth. They use the game's own needs, so beavers enjoy them like stock buildings.
+Formerly Decor and Leisure. It is the same mod under a new name, so your towns and buildings stay as they are.
 
-[Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3860155030) · [All my Timberborn mods](https://github.com/IsaacMujica/timberborn-mods)
+More Leisure & Decor is a Timberborn mod with 71 decorations, plants, great trees and leisure buildings for Folktails and Iron Teeth. They use the game's own needs, so beavers enjoy them like stock buildings.
+
+[Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3860155030) · [mod.io page](https://mod.io/g/timberborn/m/decor-and-leisure) · [All my Timberborn mods](https://github.com/IsaacMujica/timberborn-mods)
 
 ![Great trees in the Folktails and Iron Teeth styles](screens/08-trees.jpg)
 
@@ -17,13 +19,13 @@ Decor and Leisure is a Timberborn mod with 71 decorations, plants, great trees a
 ## Requirements
 
 - Timberborn 1.1.2.9 or newer
-- No other mods. [Better Toolbar](https://github.com/IsaacMujica/timberborn-better-toolbar) 0.6.8 or newer is optional.
+- No other mods. [Better Toolbar](https://github.com/IsaacMujica/timberborn-better-toolbar) 0.6.8 or newer and Package Beaver are optional.
 
 **Safe to remove:** save once with 0.30.6 or newer, then remove the mod, and the save still loads. Each finished building becomes the closest base game building of the same type. Put the mod back before saving again and your buildings return. If you save without the mod, the replacements stay. Construction sites are not replaced.
 
 ## How it works
 
-This describes version 0.31.3. The mod is made of blueprints and models, plus two small code files: one makes it safe to remove, the other gives the buildings their own toolbar group.
+This describes version 0.38.3. The mod is made of blueprints and models, plus three small code files: one makes it safe to remove, one gives the buildings their own toolbar group, and one runs the food stand and shows how full the stores are. None of them changes game code.
 
 ### Leisure and wellbeing (19)
 - **Water:** Bathhouse (powered, with a roof you can build on), Hot Spring
@@ -34,7 +36,11 @@ This describes version 0.31.3. The mod is made of blueprints and models, plus tw
 - **Health:** Hospital (6 beds), Open-Air Ward (the same beds without walls), Beaver Gym (tooth care, scratching, tail paint and a jogging track)
 - **Social:** Story Circle, Berry Stall, Lookout (two floors, beavers walk up the stairs), Swing Set, Scratching Post, Rooftop Garden
 
-Every leisure building has a seat or spot for each visitor it allows. Buildings that use goods take the same goods as the stock building for that need, for example Antidote for Folktails and Extract for Iron Teeth in the Hospital. They hold 100 hours of supply.
+The Ferris Wheel turns while it has power, and stops without it. The Bathhouse and the Sauna Cabin let out steam while beavers are inside, and the Mud Spa bubbles.
+
+The **Berry Stall** is a street-food stand. You pick up to three foods in its panel, haulers bring 10 of each, and hungry beavers eat there.
+
+Every leisure building has a seat or spot for each visitor it allows. Buildings that use goods take the same goods as the stock building for that need, for example Antidote for Folktails and Extract for Iron Teeth in the Hospital. They hold 100 hours of supply, and the goods you see in the building rise and fall in three steps with what is left.
 
 ### Plants and great trees (12)
 - **Garden plants:** Cloud Pine, Hedge Row, Boxwood Balls, Spiral Topiary, Flowering Shrub, Shrub Drift. Built from logs and planks, like the stock Shrub.
@@ -56,24 +62,24 @@ The models name the game's own materials, such as its tree bark, and the game dr
 
 ## Settings
 
-None. The buildings have their own group in the toolbar, "Decor and Leisure". With Better Toolbar installed they stay in the game's groups instead, where its filters sort them. You can mirror each building with F when placing it.
+None. The buildings have their own group in the toolbar, "More Leisure & Decor". With Better Toolbar installed they stay in the game's groups instead, where its filters sort them. You can mirror each building with F when placing it.
 
 ## Works with other mods
 
 - It adds needs to the game's need lists with append files, so other mods that add needs keep working.
+- With Package Beaver, beavers use their own poses at the Bathhouse, Sauna Cabin, Mud Spa, scratching posts and Berry Stall. Without it they use the game's poses.
 - It loads without errors next to about 20 other mods in a large save.
 - Eight buildings have names that start with DL in the files, because other mods, such as Folktails Village Decor, use the same names: Picnic Table, Flower Arch, Log Bench, Stone Dam, Stone Lantern, Ferris Wheel, Chimney and Wall Banner. Towns saved with the old names keep these buildings.
 - When the toolbar has more groups than fit on the screen, it gets a second row.
 
 ## Known limits
 
-- Tested in game mostly with Folktails. An Iron Teeth game has not been played through yet.
-- Not yet confirmed in game: goods showing and vanishing on the models, wall panels inside the Gym and Open-Air Ward, the Banner Wall decal, and lights glowing at night.
+- Not yet confirmed in game: wall panels inside the Gym and Open-Air Ward, and the Banner Wall decal.
 - English and Spanish text only.
 
 ## Build it yourself
 
-The `DecorAndLeisure` folder is the mod: blueprints, models, icons and texts. To play from this repository, build the two small DLLs below, put them in that folder, and copy the folder to `Documents\Timberborn\Mods`. You need the .NET SDK and your own copy of Timberborn. The game's files are not included here.
+The `DecorAndLeisure` folder is the mod: blueprints, models, icons and texts. To play from this repository, build the three small DLLs below, put them in that folder, and copy the folder to `Documents\Timberborn\Mods`. You need the .NET SDK and your own copy of Timberborn. The game's files are not included here.
 
 **Safe removal.** Without this DLL the mod works, but removing it can leave your save with missing buildings. [How safe removal works](removal/README.md).
 
@@ -87,6 +93,12 @@ dotnet build removal/SafeRemoval.csproj -c Release -p:AssemblyName=DecorAndLeisu
 dotnet build toolbar-group/DecorAndLeisure.ToolbarGroup.csproj -c Release -p:TimberbornManagedDirectory="<your Timberborn folder>/Timberborn_Data/Managed"
 ```
 
+**Food stand and stores.** Without this DLL the Berry Stall serves no food and the stores don't show how full they are.
+
+```powershell
+dotnet build visuals/DecorAndLeisure.Visuals.csproj -c Release -p:TimberbornManagedDirectory="<your Timberborn folder>/Timberborn_Data/Managed"
+```
+
 Each DLL is written to `bin/Release/netstandard2.1` in its own folder.
 
 **Models, icons and blueprints.** Only needed to change a building. You need Blender 4.3 with the Timbermesh plugin, and Python 3 with Pillow. Run these in order, because the second one uses files that the first one writes:
@@ -96,7 +108,7 @@ blender -b --factory-startup -noaudio --python tools/build_models.py -- DecorAnd
 python tools/build_blueprints.py DecorAndLeisure
 ```
 
-`tools/check_mod.py` and `tools/check_design.py` check the result before you start the game. Each explains its use at the top. `toolbar-group/build.sh` runs the blueprint script, the toolbar build and the checks in one go, in Git Bash. The tools also hold the storage models, which now ship with [Attached Storage](https://github.com/IsaacMujica/timberborn-attached-storage).
+`tools/check_mod.py` and `tools/check_design.py` check the result before you start the game. Each explains its use at the top. `toolbar-group/build.sh` runs the blueprint script, the toolbar and food stand builds and the checks in one go, in Git Bash. The tools also hold the storage models, which now ship with [Attached Storage](https://github.com/IsaacMujica/timberborn-attached-storage).
 
 ## Report a problem
 
@@ -110,7 +122,7 @@ Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sh
 
 ## About
 
-- Version described: 0.31.3. The version history is in the Workshop page's Change Notes.
+- Version described: 0.38.3. The version history is in the Workshop page's Change Notes.
 - Made with the help of AI: AI tools were used to write, test and document this mod.
 - Licence: [MIT](LICENSE). You may reuse and change this code if you keep the copyright notice. It covers this repository only, not the game or other mods.
 - This is a fan-made mod. It is not made or endorsed by Mechanistry.

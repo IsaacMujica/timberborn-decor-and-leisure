@@ -269,7 +269,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.GiantRedwood.DisplayName",
-    "DescriptionLocKey": "Building.GiantRedwood.Description",
+    "DescriptionLocKey": "Building.GiantRedwood.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.GiantRedwood.FlavorDescription",
     "Icon": "Buildings/Decoration/GiantRedwood/GiantRedwoodFolktailsIcon"
   },

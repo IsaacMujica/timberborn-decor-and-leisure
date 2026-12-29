@@ -76,7 +76,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.ScratchingPost.DisplayName",
-    "DescriptionLocKey": "Building.ScratchingPost.Description",
+    "DescriptionLocKey": "Building.ScratchingPost.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.ScratchingPost.FlavorDescription",
     "Icon": "Buildings/Wellbeing/ScratchingPost/ScratchingPostFolktailsIcon"
   },

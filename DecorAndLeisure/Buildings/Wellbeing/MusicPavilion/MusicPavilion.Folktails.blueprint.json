@@ -203,7 +203,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.MusicPavilion.DisplayName",
-    "DescriptionLocKey": "Building.MusicPavilion.Description",
+    "DescriptionLocKey": "Building.MusicPavilion.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.MusicPavilion.FlavorDescription",
     "Icon": "Buildings/Wellbeing/MusicPavilion/MusicPavilionFolktailsIcon"
   },
@@ -314,6 +314,10 @@
       "Z": 0.3
     },
     "ForceOneFinalAccess": false
+  },
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
   },
   "MechanicalBuildingSpec": {},
   "MechanicalConnectorTargetSpec": {},

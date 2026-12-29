@@ -85,7 +85,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.DLFlowerArch.DisplayName",
-    "DescriptionLocKey": "Building.DLFlowerArch.Description",
+    "DescriptionLocKey": "Building.DLFlowerArch.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.DLFlowerArch.FlavorDescription",
     "Icon": "Buildings/Decoration/DLFlowerArch/DLFlowerArchIronTeethIcon"
   },

@@ -136,7 +136,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.HotSpring.DisplayName",
-    "DescriptionLocKey": "Building.HotSpring.Description",
+    "DescriptionLocKey": "Building.HotSpring.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.HotSpring.FlavorDescription",
     "Icon": "Buildings/Wellbeing/HotSpring/HotSpringIronTeethIcon"
   },
@@ -258,8 +258,10 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Water"
+    ],
+    "Steps": 3
   }
 }

@@ -199,7 +199,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.Bathhouse.DisplayName",
-    "DescriptionLocKey": "Building.Bathhouse.Description",
+    "DescriptionLocKey": "Building.Bathhouse.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.Bathhouse.FlavorDescription",
     "Icon": "Buildings/Wellbeing/Bathhouse/BathhouseFolktailsIcon"
   },
@@ -325,9 +325,16 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Water",
+      "Log"
+    ],
+    "Steps": 3
+  },
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
   },
   "MechanicalBuildingSpec": {},
   "MechanicalConnectorTargetSpec": {},
@@ -430,5 +437,35 @@
     "EdgeGroups": [],
     "UnblockedCoordinates": [],
     "BlockedEdges": []
+  },
+  "TemplateAttachmentsSpec": {
+    "Attachments": [
+      {
+        "AttachmentId": "SaunaSmoke",
+        "Prefab": "Buildings/Wellbeing/Sauna/SaunaSmoke",
+        "Parent": "#Finished",
+        "Position": {
+          "X": 0.45,
+          "Y": 0.7,
+          "Z": 1.6
+        },
+        "Rotation": {
+          "X": 0.0,
+          "Y": 270.0,
+          "Z": 0.0
+        },
+        "Scale": {
+          "X": 1.0,
+          "Y": 1.0,
+          "Z": 1.0
+        },
+        "CreateInstantly": true
+      }
+    ]
+  },
+  "EnterableParticleControllerSpec": {
+    "AttachmentIds": [
+      "SaunaSmoke"
+    ]
   }
 }

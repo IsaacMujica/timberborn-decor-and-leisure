@@ -101,7 +101,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.TonicBar.DisplayName",
-    "DescriptionLocKey": "Building.TonicBar.Description",
+    "DescriptionLocKey": "Building.TonicBar.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.TonicBar.FlavorDescription",
     "Icon": "Buildings/Wellbeing/TonicBar/TonicBarFolktailsIcon"
   },
@@ -223,8 +223,14 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Extract"
+    ],
+    "Steps": 3
+  },
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
   }
 }

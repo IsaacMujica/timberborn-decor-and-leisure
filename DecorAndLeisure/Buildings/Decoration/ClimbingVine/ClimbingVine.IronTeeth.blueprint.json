@@ -76,7 +76,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.ClimbingVine.DisplayName",
-    "DescriptionLocKey": "Building.ClimbingVine.Description",
+    "DescriptionLocKey": "Building.ClimbingVine.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.ClimbingVine.FlavorDescription",
     "Icon": "Buildings/Decoration/ClimbingVine/ClimbingVineIronTeethIcon"
   },

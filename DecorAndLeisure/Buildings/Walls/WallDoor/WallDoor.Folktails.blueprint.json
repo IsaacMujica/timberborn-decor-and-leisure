@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.WallDoor.DisplayName",
-    "DescriptionLocKey": "Building.WallDoor.Description",
+    "DescriptionLocKey": "Building.WallDoor.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.WallDoor.FlavorDescription",
     "Icon": "Buildings/Walls/WallDoor/WallDoorFolktailsIcon"
   },

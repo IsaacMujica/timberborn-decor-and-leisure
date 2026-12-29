@@ -97,7 +97,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.BerryStall.DisplayName",
-    "DescriptionLocKey": "Building.BerryStall.Description",
+    "DescriptionLocKey": "Building.BerryStall.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.BerryStall.FlavorDescription",
     "Icon": "Buildings/Wellbeing/BerryStall/BerryStallIronTeethIcon"
   },
@@ -173,14 +173,10 @@
       }
     }
   },
-  "AttractionSpec": {
-    "Effects": [
-      {
-        "NeedId": "Campfire",
-        "PointsPerHour": 0.6,
-        "SatisfyToMaxValue": false
-      }
-    ]
+  "DecorAndLeisureFoodStallSpec": {
+    "Slots": 3,
+    "AmountPerSlot": 10,
+    "DefaultGood": "Berries"
   },
   "FixedSlotManagerSpec": {},
   "TransformSlotInitializerSpec": {
@@ -209,18 +205,8 @@
     },
     "ForceOneFinalAccess": false
   },
-  "GoodConsumingAttractionSpec": {},
-  "GoodConsumingBuildingSpec": {
-    "FullInventoryWorkHours": 100,
-    "ConsumedGoods": [
-      {
-        "GoodId": "Berries",
-        "GoodPerHour": 0.05
-      }
-    ]
-  },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
   }
 }

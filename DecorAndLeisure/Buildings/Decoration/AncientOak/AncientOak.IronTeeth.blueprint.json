@@ -388,7 +388,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.AncientOak.DisplayName",
-    "DescriptionLocKey": "Building.AncientOak.Description",
+    "DescriptionLocKey": "Building.AncientOak.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.AncientOak.FlavorDescription",
     "Icon": "Buildings/Decoration/AncientOak/AncientOakIronTeethIcon"
   },

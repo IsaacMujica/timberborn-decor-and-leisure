@@ -26,7 +26,7 @@ COLORS = {  # only for icon renders (workbench); the game uses its own material
 }
 FACTIONS = {
     "Folktails": {"wood": "BaseWood_Brown.Folktails", "woodlight": "BaseWood_LightBrown.Folktails",
-                  "plank": "IrregularPlanks_Yellow.Folktails", "leaf": "Shrub.Folktails", "dirt": "Dirt",
+                  "plank": "IrregularPlanks_Yellow.Folktails", "leaf": "Shrub.Folktails", "dirt": "DirtCommon",
                   "metal": "BaseMetal.Folktails", "wooddark": "BaseWood_Brown.Folktails",
                   "paint": "PaintedMetal.Folktails", "thatch": "ThatchedRoof.Folktails",
                   "plaster": "Plaster_White.Folktails", "cap": "BaseWood_Yellow.Folktails",
@@ -35,7 +35,7 @@ FACTIONS = {
                   "ugdirt": "DirtUnderground", "lining": "IrregularPlanks_Mossy.Folktails", "stone": "Ruins",
                   "bark": "Oak", "barkred": "Pine", "barkpale": "Maple"},  # Mangrove is Iron Teeth only
     "IronTeeth": {"wood": "BaseWood_DarkBrown.IronTeeth", "woodlight": "BaseWood_Grey.IronTeeth",
-                  "plank": "IrregularPlanks_Grey.IronTeeth", "leaf": "Shrub.IronTeeth", "dirt": "Dirt",
+                  "plank": "IrregularPlanks_Grey.IronTeeth", "leaf": "Shrub.IronTeeth", "dirt": "DirtCommon",
                   "metal": "BaseMetal.IronTeeth", "wooddark": "BaseWood_DarkBrown.IronTeeth",
                   "paint": "PaintedMetal.IronTeeth", "thatch": "RoofPlanks.IronTeeth",
                   "plaster": "Plaster_White.IronTeeth", "cap": "Plaster_Orange.IronTeeth",
@@ -115,13 +115,21 @@ def add_obj(coll, name, bm, mat, scale=UV_SCALE):
                 u, v = l[uv].uv
                 l[uv].uv = (0.68 + 0.3 * min(max(u, 0), 1), 0.03 + 0.42 * min(max(v, 0), 1))
     if mat.name.startswith("WindowsAtlas"):
-        # Lights glow only through the windows atlas (stock Lantern lit faces use u 0.30-0.60, v 0.28-0.95):
-        # squeeze every face into the middle of that window area.
+        # Lights glow only through the windows atlas. u 0.75-0.90, v 0.05-0.23 is lit glass on both factions'
+        # atlases (measured 2026-12-24; the old u 0.40-0.50, v 0.55-0.75 spot was mostly wood or frame).
         uv = bm.loops.layers.uv.verify()
         for f in bm.faces:
             for l in f.loops:
                 u, v = l[uv].uv
-                l[uv].uv = (0.40 + 0.10 * min(max(u, 0), 1), 0.55 + 0.20 * min(max(v, 0), 1))
+                l[uv].uv = (0.78 + 0.08 * min(max(u, 0), 1), 0.08 + 0.12 * min(max(v, 0), 1))
+    if mat.name == "Ruins":
+        # Ruins is half broken stone wall, half rusty metal (stock sheet, checked 2026-12-27); rocks showed rust patches.
+        # Keep every face on one cracked stone block of the top row: u 0.07-0.235, v 0.885-0.93.
+        uv = bm.loops.layers.uv.verify()
+        for f in bm.faces:
+            for l in f.loops:
+                u, v = l[uv].uv
+                l[uv].uv = (0.07 + 0.165 * min(max(u, 0), 1), 0.885 + 0.045 * min(max(v, 0), 1))
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -311,6 +319,20 @@ def cylinder(coll, name, center, radius, z0, z1, mat, segs=8):
     bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=radius, radius2=radius, depth=z1 - z0)
     for v in bm.verts:
         v.co = Vector((center[0] + v.co[0], center[1] + v.co[1], (z0 + z1) / 2 + v.co[2]))
+    return add_obj(coll, name, bm, mat)
+
+
+def tube(coll, name, center, r_out, r_in, z0, z1, mat, segs=12):
+    """Open-top barrel wall: closed ring shell (outer wall, inner wall, top and bottom rings), so the inside is drawn."""
+    bm = bmesh.new()
+    rings = []
+    for r, z in ((r_out, z0), (r_out, z1), (r_in, z1), (r_in, z0)):  # outer bottom, outer top, inner top, inner bottom
+        rings.append([bm.verts.new((center[0] + r * math.cos(2 * math.pi * i / segs),
+                                    center[1] + r * math.sin(2 * math.pi * i / segs), z)) for i in range(segs)])
+    for j in range(4):  # outer wall, top ring, inner wall, bottom ring
+        a, b = rings[j], rings[(j + 1) % 4]
+        for i in range(segs):
+            bm.faces.new((a[i], a[(i + 1) % segs], b[(i + 1) % segs], b[i]))
     return add_obj(coll, name, bm, mat)
 
 
@@ -1059,8 +1081,8 @@ def polish(name, coll, f):
 
 # ================= Supply stores: every building that consumes goods shows where each good is kept =================
 # Rule: the model has one store per consumed good. The container is always drawn; the goods inside
-# are one '#SupplyGoodsMisc' node that GoodConsumingAttractionSurfaceControllerSpec hides while the building has no
-# supply (stock Mud Pit / Domed Garden mechanism). Positions are tile coords (x, y, floor z) chosen clear of slots.
+# are split into 3 fill steps, one node per good and step ('#Supply{good}Fill{k}Misc'). DecorAndLeisureSupplyLevels
+# (visuals mod) shows 1-3 steps from the real stock. Positions are tile coords (x, y, floor z) chosen clear of slots.
 MEDICINE = {"Folktails": "Antidote", "IronTeeth": "Extract"}
 SUPPLY_STORES = {
     "Bathhouse": [("Water", (2.0, 0.3, 0.1)), ("Log", (2.6, 0.3, 0.1))],
@@ -1080,7 +1102,7 @@ SUPPLY_STORES = {
 
 
 def supply_store(coll, good, p, M, ft, tag):
-    """Draw the container for `good` at p=(x, y, z) and return the goods objects that sit in it."""
+    """Draw the container for `good` at p=(x, y, z) and return the goods objects in 3 steps: [step1, step2, step3]."""
     x, y, z = p
     if good == "Log":  # rack: sill and two pairs of stakes, logs stacked between them
         box(coll, f"{tag}Sill", (x - 0.3, y - 0.15, z), (x + 0.3, y + 0.15, z + 0.04), M["wooddark"])
@@ -1092,25 +1114,29 @@ def supply_store(coll, good, p, M, ft, tag):
                 for i, (dy, dz) in enumerate([(-0.065, 0.105), (0.065, 0.105), (0.0, 0.215)])]
         ends = [box(coll, f"{tag}LogEnd{i}", (x + 0.24, y + dy - 0.05, z + dz - 0.05), (x + 0.25, y + dy + 0.05, z + dz + 0.05),
                     M["cap"]) for i, (dy, dz) in enumerate([(-0.065, 0.105), (0.065, 0.105), (0.0, 0.215)])]
-        return logs + ends
+        return [[logs[i], ends[i]] for i in range(3)]
     if good == "Water":  # open barrel (Folktails) or riveted drum (Iron Teeth); the water is its top surface
-        cylinder(coll, f"{tag}Barrel", (x, y), 0.15, z, z + 0.34, M["wood"] if ft else M["paint"], 12)
+        tube(coll, f"{tag}Barrel", (x, y), 0.15, 0.12, z, z + 0.34, M["wood"] if ft else M["paint"], 12)
+        cylinder(coll, f"{tag}Floor", (x, y), 0.125, z, z + 0.04, M["wood"] if ft else M["paint"], 12)
         for k, zz in enumerate((0.06, 0.26)):
             cylinder(coll, f"{tag}Band{k}", (x, y), 0.157, z + zz, z + zz + 0.03, M["metal"], 12)
-        cylinder(coll, f"{tag}Rim", (x, y), 0.16, z + 0.34, z + 0.37, M["wooddark"] if ft else M["metal"], 12)
-        # the rim is a solid cylinder, so the water must sit just above its top to be seen (hidden in game 2026-12-19)
-        return [cylinder(coll, f"{tag}Water", (x, y), 0.14, z + 0.36, z + 0.385, M["water"], 12)]
+        tube(coll, f"{tag}Rim", (x, y), 0.16, 0.12, z + 0.34, z + 0.37, M["wooddark"] if ft else M["metal"], 12)
+        return [[cylinder(coll, f"{tag}Water{k}", (x, y), 0.118, z + h, z + h + 0.02, M["water"], 12)]
+                for k, h in enumerate((0.10, 0.20, 0.31))]
     if good == "Dirt":  # low plank bin with a mound of dirt
         box(coll, f"{tag}Bin", (x - 0.2, y - 0.15, z), (x + 0.2, y + 0.15, z + 0.14), M["plank"] if ft else M["metal"])
-        return [blob(coll, f"{tag}Dirt", (x, y, z + 0.14), (0.17, 0.12, 0.09), M["dirt"], 900 + int(x * 10 + y))]
+        return [[blob(coll, f"{tag}Dirt{k}", (x, y, z + 0.14), (0.17 * s, 0.12 * s, 0.09 * s), M["dirt"], 900 + int(x * 10 + y) + k)]
+                for k, s in enumerate((0.55, 0.78, 1.0))]
     if good in ("Extract", "Antidote"):  # open crate of jars: amber extract, green antidote
         box(coll, f"{tag}Crate", (x - 0.13, y - 0.13, z), (x + 0.13, y + 0.13, z + 0.12), M["plank"] if ft else M["paint"])
         col = M["cap"] if good == "Extract" else M["leaf"]
-        return [cylinder(coll, f"{tag}Jar{i}", (x + dx, y + dy), 0.045, z + 0.04, z + 0.24, col, 8)
+        jars = [cylinder(coll, f"{tag}Jar{i}", (x + dx, y + dy), 0.045, z + 0.04, z + 0.24, col, 8)
                 for i, (dx, dy) in enumerate([(-0.06, -0.06), (0.06, -0.06), (-0.06, 0.06), (0.06, 0.06)])]
+        return [[jars[0]], [jars[1]], [jars[2], jars[3]]]
     if good == "Berries":  # woven basket heaped with berries
         cone(coll, f"{tag}Basket", (x, y), 0.11, 0.15, z, z + 0.18, M["thatch"], 10)
-        return [blob(coll, f"{tag}Berries", (x, y, z + 0.18), (0.13, 0.13, 0.06), M["cap"], 910)]
+        return [[blob(coll, f"{tag}Berries{k}", (x, y, z + 0.18), (0.13 * s, 0.13 * s, 0.06 * s), M["cap"], 910 + k)]
+                for k, s in enumerate((0.55, 0.78, 1.0))]
     raise ValueError(f"no supply store for {good}")
 
 
@@ -1120,11 +1146,144 @@ def add_supply_stores(name, coll, f):
         spots = spots.get(f)
     if not spots:
         return
-    M, goods = mats(f), []
+    M, groups = mats(f), {}  # good -> (position of its first store, [step1 parts, step2 parts, step3 parts])
     for i, (good, p) in enumerate(spots):
         good = MEDICINE[f] if good == "Medicine" else good
-        goods += supply_store(coll, good, p, M, f == "Folktails", f"Supply{i}")
-    node(coll, "#SupplyGoodsMisc", goods, spots[0][1])
+        steps = supply_store(coll, good, p, M, f == "Folktails", f"Supply{i}")
+        if good not in groups:
+            groups[good] = (p, [[], [], []])
+        for k in range(3):
+            groups[good][1][k] += steps[k]  # two stores of one good in one building: merge their steps
+    for good, (p, parts) in groups.items():
+        for k in range(3):
+            node(coll, f"#Supply{good}Fill{k + 1}Misc", parts[k], p)
+
+
+# Roof parts move into one '#RoofMisc' node; the blueprint's UncoveredModelSwitcherSpec hides it while the player views
+# this building's floors (stock Tunnel mechanism). Value: lowest height (tiles) of a roof part. Keep in step with build_blueprints ROOF_SPLIT.
+ROOF_SPLIT = {"Bathhouse": 1.74, "MudSpa": 1.25, "SaunaCabin": 1.05, "BonfireHall": 1.5, "MusicPavilion": 1.38,
+              "AromaLounge": 1.15, "TonicBar": 1.3, "Hospital": 1.4, "BerryStall": 1.2, "Lookout": 1.7}
+
+
+def split_roof(name, coll, f):
+    z = ROOF_SPLIT.get(name)
+    if z is None or (name == "Lookout" and f != "Folktails"):  # the Iron Teeth lookout is an open platform: no roof
+        return
+    parts = [o for o in coll.objects if o.type == "MESH" and not o.name.startswith("#")
+             and min((o.matrix_world @ Vector(c)).z for c in o.bound_box) >= z - 1e-4]
+    print("ROOF", name, f, sorted(o.name for o in parts))
+    assert parts, f"no roof parts above {z} in {name}"
+    node(coll, "#RoofMisc", parts, (0.0, 0.0, 0.0))
+
+
+def _box_into(bm, c, hp, hq, ht):
+    """Append an axis-aligned box to bm; c and half sizes in wall-local coords (p, q, t), see _wall_map."""
+    vs = [bm.verts.new((c[0] + sx * hp, c[1] + sy * hq, c[2] + sz * ht)) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+    for fc in [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]:
+        bm.faces.new([vs[i] for i in fc])
+
+
+def _wall_map(bm, center, n, ang=0.0):
+    """Wall-local (p, q, t) -> tile coords: p along the in-plane horizontal axis, q up, t along the wall normal n
+    (0 = x, 1 = y). ang turns (p, q) about the normal. Tile coords in, add_obj converts to Blender."""
+    c, s = math.cos(ang), math.sin(ang)
+    for v in bm.verts:
+        p, q, t = v.co
+        p, q = c * p - s * q, s * p + c * q
+        vec = [0.0, 0.0, 0.0]
+        vec[1 - n], vec[2], vec[n] = p, q, t
+        v.co = Vector((center[0] + vec[0], center[1] + vec[1], center[2] + vec[2]))
+
+
+def disc_on_wall(coll, name, center, n, r_out, r_in, depth, mat, segs=16):
+    """Round disc facing the wall normal n (r_in = 0) or a ring r_in..r_out, thickness depth, centered at center (tile)."""
+    bm = bmesh.new()
+    if r_in <= 0:
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r_out, radius2=r_out, depth=depth)
+    else:
+        rings = []
+        for r, t in ((r_out, -depth / 2), (r_out, depth / 2), (r_in, depth / 2), (r_in, -depth / 2)):
+            rings.append([bm.verts.new((r * math.cos(2 * math.pi * i / segs), r * math.sin(2 * math.pi * i / segs), t))
+                          for i in range(segs)])
+        for j in range(4):  # same closed ring shell as tube()
+            a, b = rings[j], rings[(j + 1) % 4]
+            for i in range(segs):
+                bm.faces.new((a[i], a[(i + 1) % segs], b[(i + 1) % segs], b[i]))
+    _wall_map(bm, center, n)
+    return add_obj(coll, name, bm, mat)
+
+
+def stock_windows(name, coll, f):
+    """Swap every flat glass pane for a base-game style window: Folktails round porthole with a cross bar in a dark
+    wood ring, Iron Teeth small tilted square pane in a metal frame (stock Lodge / Rowhouse, checked 2026-12-27)."""
+    M = mats(f)
+    ft = f == "Folktails"
+    glass = M["glass"]
+    objs = [o for o in coll.objects if o.type == "MESH"]
+    bb = {}
+    for o in objs:  # tile coords: x_t = -X, y_t = -Y, z_t = Z
+        pts = [(-w.x, -w.y, w.z) for w in (o.matrix_world @ Vector(c) for c in o.bound_box)]
+        bb[o.name] = ([min(p[i] for p in pts) for i in range(3)], [max(p[i] for p in pts) for i in range(3)])
+    fc = [sum((bb[o.name][0][i] + bb[o.name][1][i]) / 2 for o in objs) / len(objs) for i in range(3)]
+    cands = []
+    for o in objs:
+        if o.name.startswith("#") or [m.name for m in o.data.materials] != [glass.name]:
+            continue
+        lo, hi = bb[o.name]
+        ext = [hi[i] - lo[i] for i in range(3)]
+        thin = [i for i in range(3) if ext[i] <= 0.06]
+        if len(thin) != 1 or any(ext[i] < 0.18 for i in range(3) if i != thin[0]):
+            continue
+        cands.append((o, thin[0], lo, hi))
+    count_replaced = count_skipped = 0
+    glass_objs = []
+    for i, (o, n, lo, hi) in enumerate(cands):
+        if n == 2:  # skylight (horizontal pane): stays
+            count_skipped += 1
+            continue
+        c = [(lo[k] + hi[k]) / 2 for k in range(3)]
+        w, h = hi[1 - n] - lo[1 - n], hi[2] - lo[2]
+        out = 1 if c[n] > fc[n] else -1  # which side of the footprint the pane faces
+        bpy.data.objects.remove(o, do_unlink=True)
+        count_replaced += 1
+        k = max(1, round(w / (h * 1.1)))
+        cw = w / k
+        for j in range(k):
+            cc = list(c)
+            cc[1 - n] = lo[1 - n] + (j + 0.5) * cw
+            if ft:
+                d = min(max(0.85 * min(cw, h), 0.18), 0.42)
+                pc = list(cc)
+                pc[n] += 0.01 * out
+                glass_objs.append(disc_on_wall(coll, f"WinGlass{i}_{j}", pc, n, d * 0.38, 0, 0.02, glass))
+                disc_on_wall(coll, f"WinFrame{i}_{j}", pc, n, d * 0.5, d * 0.38, 0.08, M["wooddark"])
+                bm = bmesh.new()  # vertical and horizontal cross bars, 0.025 x 0.03, 0.012 proud of the glass
+                _box_into(bm, (0, 0, 0.017 * out), 0.0125, d * 0.38, 0.015)
+                _wall_map(bm, cc, n)
+                add_obj(coll, f"WinBarV{i}_{j}", bm, M["wooddark"])
+                bm = bmesh.new()
+                _box_into(bm, (0, 0, 0.017 * out), d * 0.38, 0.0125, 0.015)
+                _wall_map(bm, cc, n)
+                add_obj(coll, f"WinBarH{i}_{j}", bm, M["wooddark"])
+            else:
+                s = min(max(0.7 * min(cw, h), 0.18), 0.36)
+                ang = math.radians(15)
+                tc = 0.01 * out
+                bm = bmesh.new()
+                _box_into(bm, (0, 0, tc), s * 0.36, s * 0.36, 0.01)
+                _wall_map(bm, cc, n, ang)
+                glass_objs.append(add_obj(coll, f"WinGlass{i}_{j}", bm, glass))
+                bw = s * 0.14
+                bm = bmesh.new()  # square frame: 4 bars around outer side s
+                _box_into(bm, (0, s / 2 - bw / 2, tc), s / 2, bw / 2, 0.035)
+                _box_into(bm, (0, -(s / 2 - bw / 2), tc), s / 2, bw / 2, 0.035)
+                _box_into(bm, (s / 2 - bw / 2, 0, tc), bw / 2, s / 2 - bw, 0.035)
+                _box_into(bm, (-(s / 2 - bw / 2), 0, tc), bw / 2, s / 2 - bw, 0.035)
+                _wall_map(bm, cc, n, ang)
+                add_obj(coll, f"WinFrame{i}_{j}", bm, M["metal"])
+    for g in glass_objs:  # self-check: new glass must carry the WindowsAtlas material (lit-glass UVs)
+        assert g.data.materials[0].name.startswith("WindowsAtlas"), g.name
+    print("WINDOWS", name, f, count_replaced, count_skipped)
 
 
 # ================= Batch 4: vines, path lamp, banner pole, swings, pillar, bench row, rooftop pieces, dam pieces =================
@@ -1374,7 +1533,7 @@ def dam_wall(coll, f, full=True):
         for k in range(4):
             z = 0.12 + k * 0.23
             for j, y in enumerate((0.03, 0.97)):
-                rod(coll, f"Log{k}_{j}", 0.0, 1.0, y, z, 0.09, M["woodlight"] if (k + j) % 2 else M["wood"])
+                rod(coll, f"Log{k}_{j}", 0.004, 0.996, y, z, 0.09, M["woodlight"] if (k + j) % 2 else M["wood"])  # log ends off the core end faces (0.37.0)
         box(coll, "Walk", (0.0, 0.0, 0.92), (1.0, 1.0, 1.0), M["plank"])
         for k, x in enumerate((0.1, 0.9)):
             box(coll, f"Stake{k}", (x - 0.05, -0.03, 0), (x + 0.05, 0.07, 1.08), M["wooddark"])
@@ -1382,7 +1541,7 @@ def dam_wall(coll, f, full=True):
     else:
         for j, y in enumerate((0.02, 0.98)):
             for k, z in enumerate((0.2, 0.55)):
-                box(coll, f"Band{j}_{k}", (0.0, y - 0.03, z), (1.0, y + 0.03, z + 0.08), M["metal"])
+                box(coll, f"Band{j}_{k}", (0.14 if j == 0 else 0.0, y - 0.03, z), (0.86 if j == 0 else 1.0, y + 0.03, z + 0.08), M["metal"])  # front bands run between the piers (0.37.0)
         box(coll, "Walk", (0.0, 0.0, 0.92), (1.0, 1.0, 1.0), M["metal"])
         for k, x in enumerate((0.07, 0.93)):
             box(coll, f"Pier{k}", (x - 0.07, -0.03, 0), (x + 0.07, 0.07, 1.0), M["paint"])
@@ -1687,8 +1846,8 @@ def braces(coll, name, posts, z_top, M, ft, size=0.25):
 
 def frame_beams(coll, name, x0, y0, x1, y1, z, M, ft, w=0.1):
     mat = M["wooddark"] if ft else M["accent"]
-    for i, (mn, mx) in enumerate([((x0, y0), (x1, y0 + w)), ((x0, y1 - w), (x1, y1)), ((x0, y0), (x0 + w, y1)),
-                                  ((x1 - w, y0), (x1, y1))]):
+    for i, (mn, mx) in enumerate([((x0, y0), (x1, y0 + w)), ((x0, y1 - w), (x1, y1)), ((x0, y0 + w), (x0 + w, y1 - w)),
+                                  ((x1 - w, y0 + w), (x1, y1 - w))]):  # side beams end at the front and back beams: no shared faces (0.37.0)
         box(coll, f"{name}{i}", (mn[0], mn[1], z - 0.12), (mx[0], mx[1], z), mat)
 
 
@@ -1757,11 +1916,23 @@ def bathhouse(coll, f, full=True):
     for i, (x, y, z) in enumerate([(0.6, 2.35, 0.45), (1.5, 2.35, 0.45), (2.4, 2.35, 0.45), (1.0, 2.7, 0.75),
                                    (2.0, 2.7, 0.75), (2.65, 2.7, 0.75)]):
         slot(coll, f"#Slot#Seat_{2 + i}", (x, y, z), (x, 1.0, z))
-    # powered boiler on the side: tank, pipes, gauge
-    cylinder(coll, "Boiler", (0.45, 1.5), 0.25, 0.1, 1.2, M["metal"] if ft else M["paint"], 12)
-    cylinder(coll, "BoilerCap", (0.45, 1.5), 0.27, 1.2, 1.28, M["cap"], 12)
-    box(coll, "Pipe", (0.42, 1.0, 1.0), (0.48, 1.5, 1.06), M["metal"])
-    box(coll, "Gauge", (0.38, 1.22, 0.7), (0.52, 1.25, 0.84), M["glass"])
+    # sauna stove: a stone stove with a basket of hot rocks; the steam rises
+    # from it (SaunaSmoke attachment at 0.45, 1.6). Power still heats it: a pipe and gauge on the side.
+    if ft:
+        box(coll, "Stove", (0.2, 1.35, 0.1), (0.7, 1.85, 0.62), M["stone"])
+    else:
+        box(coll, "Stove", (0.2, 1.35, 0.1), (0.7, 1.85, 0.62), M["metal"])
+        rivets(coll, "StoveRivet", [(0.2, 1.35), (0.7, 1.35), (0.2, 1.85), (0.7, 1.85)], 0.6, M["paint"])
+    box(coll, "StoveRim", (0.17, 1.32, 0.62), (0.73, 1.88, 0.68), M["metal"])
+    for i, (x, y) in enumerate([(0.32, 1.48), (0.56, 1.5), (0.44, 1.72), (0.6, 1.74), (0.3, 1.73)]):
+        blob(coll, f"HotRock{i}", (x, y, 0.66), (0.09, 0.08, 0.07), M["stone"], 660 + i)
+    box(coll, "StoveDoor", (0.35, 1.32, 0.2), (0.55, 1.35, 0.4), M["glass"])
+    box(coll, "Pipe", (0.12, 1.55, 0.3), (0.2, 1.65, 0.36), M["metal"])
+    box(coll, "Gauge", (0.12, 1.45, 0.4), (0.15, 1.6, 0.52), M["glass"])
+    # water bucket and ladle beside the stove
+    cylinder(coll, "SteamBucket", (0.95, 1.5), 0.12, 0.1, 0.34, M["wood"] if ft else M["metal"], 10)
+    cylinder(coll, "SteamBucketWater", (0.95, 1.5), 0.1, 0.3, 0.32, M["water"], 10)
+    box(coll, "Ladle", (0.93, 1.46, 0.32), (0.97, 1.54, 0.58), M["wooddark"] if ft else M["metal"])
     # towels and buckets
     box(coll, "Towel", (0.95, 0.93, 0.6), (1.15, 0.96, 1.0), M["cap"] if ft else M["plaster"])  # nothing floats
     cylinder(coll, "Bucket", (2.6, 0.3), 0.1, 0.1, 0.3, M["wood"] if ft else M["metal"], 8)  # clear of the door
@@ -1845,11 +2016,17 @@ def mud_spa(coll, f, full=True):
     if not full:
         return
     plinth(coll, f, 0.0, 0.0, 2.0, 2.0)
-    box(coll, "Tub", (0.25, 0.35, 0.07), (1.75, 1.75, 0.5), M["plank"] if ft else M["accent"])
-    box(coll, "TubLip", (0.2, 0.3, 0.45), (1.8, 1.8, 0.52), M["wooddark"] if ft else M["metal"])
-    box(coll, "Mud", (0.32, 0.42, 0.3), (1.68, 1.68, 0.47), M["mud"])
+    # open tub: four walls and a lip frame round the mud (a solid lid hid the mud up to 0.37.1)
+    tub, lip = (M["plank"] if ft else M["accent"]), (M["wooddark"] if ft else M["metal"])
+    for nm, mn, mx in (("Front", (0.25, 0.35), (1.75, 0.43)), ("Back", (0.25, 1.67), (1.75, 1.75)),
+                       ("L", (0.25, 0.43), (0.33, 1.67)), ("R", (1.67, 0.43), (1.75, 1.67))):
+        box(coll, f"Tub{nm}", (*mn, 0.07), (*mx, 0.5), tub)
+    for nm, mn, mx in (("Front", (0.2, 0.3), (1.8, 0.44)), ("Back", (0.2, 1.66), (1.8, 1.8)),  # lip a little proud of the walls
+                       ("L", (0.2, 0.44), (0.34, 1.66)), ("R", (1.66, 0.44), (1.8, 1.66))):
+        box(coll, f"TubLip{nm}", (*mn, 0.45), (*mx, 0.52), lip)
+    box(coll, "Mud", (0.335, 0.435, 0.3), (1.665, 1.665, 0.44), M["mud"])
     for i, (x, y) in enumerate([(0.65, 0.8), (1.35, 0.8), (0.65, 1.35), (1.35, 1.35)]):
-        slot(coll, f"#Slot#Float_{i}", (x, y, 0.36), (1.0, 1.05, 0.36))
+        slot(coll, f"#Slot#Float_{i}", (x, y, 0.42), (1.0, 1.05, 0.42))  # Beaver Kit: 0.36 hid the wallowing beaver
     box(coll, "Step", (0.6, 0.12, 0), (1.4, 0.35, 0.2), M["woodlight"] if ft else M["plank"])
     frame_beams(coll, "Beam", 0.0, 0.0, 2.0, 2.0, 1.35, M, ft)
     braces(coll, "Brace", [(0.1, 0.1), (1.9, 0.1), (0.1, 1.9), (1.9, 1.9)], 1.23, M, ft, 0.22)
@@ -1875,14 +2052,14 @@ def mud_ring(coll, f, full=True):
     if not full:
         return
     plinth(coll, f, 0.0, 0.85, 3.0, 3.0, 0.05)
-    box(coll, "Mud", (0.55, 1.05, 0.0), (2.45, 2.85, 0.09), M["mud"])
+    box(coll, "Mud", (0.55, 1.05, 0.0), (2.45, 2.85, 0.2), M["mud"])  # deeper, so floating beavers sit in it
     for i, (x, y) in enumerate(corners):
         box(coll, f"PostCap{i}", (x - 0.09, y - 0.09, 0.75), (x + 0.09, y + 0.09, 0.82), M["cap"] if ft else M["accent"])
     # a board wall all round, its top above the mud, so the mud reads as held in the ring
     kerb = M["woodlight"] if ft else M["metal"]
     for n, (lo, hi) in {"KerbF": ((0.47, 0.98), (2.53, 1.06)), "KerbB": ((0.47, 2.84), (2.53, 2.92)),
                         "KerbL": ((0.47, 1.06), (0.55, 2.84)), "KerbR": ((2.45, 1.06), (2.53, 2.84))}.items():
-        box(coll, n, (lo[0], lo[1], 0.0), (hi[0], hi[1], 0.16), kerb)
+        box(coll, n, (lo[0], lo[1], 0.0), (hi[0], hi[1], 0.27), kerb)
     rope = M["thatch"] if ft else M["metal"]
     for k, z in enumerate((0.4, 0.65)):
         rod(coll, f"RopeF{k}", 0.55, 2.45, 1.05, z, 0.02, rope, 5)
@@ -1895,8 +2072,15 @@ def mud_ring(coll, f, full=True):
             box(coll, f"BenchLeg{i}_{k}", (x - 0.04, y - 0.04, 0), (x + 0.04, y + 0.04, 0.26), post)
         for k, y in enumerate((1.6, 2.3)):
             slot(coll, f"#Slot#Seat_{2 * i + k}", (x, y, 0.32), (1.5, y, 0.32))
-    walk_slot(coll, "#Slot#Walk_0", (0.9, 1.5, 0.08), (2.1, 2.4, 0.08))
-    walk_slot(coll, "#Slot#Walk_1", (2.1, 1.5, 0.08), (0.9, 2.4, 0.08))
+    # fixed spots in the mud instead of beavers walking to and fro
+    for i, (x, y) in enumerate([(1.05, 1.55), (1.95, 1.55), (1.05, 2.35), (1.95, 2.35)]):
+        slot(coll, f"#Slot#Float_{i}", (x, y, 0.15), (1.5, 1.95, 0.15))
+    # rinse post by the entrance: a raised bucket on a post, the beaver showers under it
+    box(coll, "RinsePost", (0.12, 0.62, 0.0), (0.2, 0.7, 1.15), post)
+    box(coll, "RinseArm", (0.12, 0.42, 1.08), (0.2, 0.7, 1.14), post)
+    cylinder(coll, "RinseBucket", (0.16, 0.42), 0.1, 0.86, 1.08, M["wood"] if ft else M["metal"], 10)
+    box(coll, "RinseBoard", (0.0, 0.2, 0.0), (0.5, 0.6, 0.04), M["plank"])
+    slot(coll, "#Slot#Rinse_0", (0.3, 0.4, 0.04), (1.5, 0.4, 0.04))
     if ft:
         box(coll, "Sign", (1.2, 2.88, 0.75), (1.8, 2.92, 1.05), M["plaster"])
         box(coll, "SignPost", (1.47, 2.88, 0), (1.53, 2.92, 0.75), post)
@@ -1957,7 +2141,7 @@ def bonfire_hall(coll, f, full=True):
     if not full:
         return
     for i, (mn, mx) in enumerate([((0.05, 0.05), (2.95, 0.25)), ((0.05, 2.75), (2.95, 2.95)),
-                                  ((0.05, 0.05), (0.25, 2.95)), ((2.75, 0.05), (2.95, 2.95))]):
+                                  ((0.05, 0.25), (0.25, 2.75)), ((2.75, 0.25), (2.95, 2.75))]):  # side beams end at the front and back beams: no shared faces (0.37.0)
         box(coll, f"Beam{i}", (mn[0], mn[1], 1.45), (mx[0], mx[1], 1.6), M["wooddark"] if ft else M["metal"])
     plinth(coll, f, 0.0, 0.0, 3.0, 3.0, 0.05)
     braces(coll, "Brace", [(0.15, 0.15), (2.85, 0.15), (0.15, 2.85), (2.85, 2.85)], 1.45, M, ft, 0.35)
@@ -1996,7 +2180,7 @@ def bonfire_hall(coll, f, full=True):
 
 
 def ferris_wheel(coll, f, full=True):
-    """3x2x3 wheel on two A-frames; the wheel (#FerrisRotorMisc) spins with the wind like the stock Weathervane rotor.
+    """3x2x3 wheel on two A-frames; the wheel (#FerrisRotorMisc) spins with power like the stock Carousel (baked node animation).
     The tower node is only the round hub, so turning it to face the wind does not show."""
     M = mats(f)
     ft = f == "Folktails"
@@ -2048,7 +2232,17 @@ def ferris_wheel(coll, f, full=True):
                          M["paint"] if k % 2 else M["cap"]))
         parts.append(box(coll, f"GondolaRoof{k}", (gx - 0.16, 0.8, gz + 0.02), (gx + 0.16, 1.2, gz + 0.06),
                          M["wooddark"] if ft else M["metal"]))
-    node(coll, "#FerrisRotorMisc", parts, c)  # not parented to the tower: the wheel turns only on its own axis
+    rotor = node(coll, "#FerrisRotorMisc", parts, c)  # not parented to the tower: the wheel turns only on its own axis
+    # one full turn baked as a looping node animation; the game's MechanicalNodeAnimator plays it only with power
+    sc = bpy.context.scene
+    sc.frame_start, sc.frame_end = 0, 239
+    rotor.rotation_mode = "XYZ"
+    for fr, ang in ((0, 0.0), (240, 2 * math.pi)):
+        rotor.rotation_euler = (0.0, ang, 0.0)
+        rotor.keyframe_insert(data_path="rotation_euler", frame=fr)
+    for fc in rotor.animation_data.action.fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
     # queue: beavers wait and watch on the boarding platform
     for k, (x0, x1) in enumerate(((0.55, 1.15), (1.85, 2.45))):  # gap at the entrance (design check 2026-12-22)
         box(coll, f"QueueBench{k}", (x0, 0.1, 0.3), (x1, 0.3, 0.36), M["woodlight"] if ft else M["plank"])
@@ -2428,7 +2622,7 @@ def roof_garden(coll, f, full=True):
 def wall_frame(coll, f, M, ft, full, name="Frame"):
     post = M["wood"] if ft else M["paint"]
     for k, x in enumerate((0.0, 0.88)):
-        box(coll, f"{name}Post{k}", (x, 0.0, 0.0), (x + 0.12, 0.12, 1.98 if full else 0.8), post)
+        box(coll, f"{name}Post{k}", (x, 0.0, 0.08 if full else 0.0), (x + 0.12, 0.12, 1.86 if full else 0.8), post)  # between sill and top: no shared faces (0.37.0)
     if full:
         box(coll, f"{name}Top", (0.0, 0.0, 1.86), (1.0, 0.12, 1.98), M["wooddark"] if ft else M["accent"])
         box(coll, f"{name}Sill", (0.0, 0.0, 0.0), (1.0, 0.12, 0.08), M["wooddark"] if ft else M["metal"])
@@ -2487,8 +2681,8 @@ def wall_arch(coll, f, full=True):
         for i in range(4):
             a = i * math.pi / 8
             w = 0.22 * (1 - math.cos(a))
-            box(coll, f"Arch{k}_{i}", (min(x, x + sgn * (0.22 - w)), 0.03, 1.5 - 0.22 * math.sin(a + math.pi / 8)),
-                (max(x, x + sgn * (0.22 - w)), 0.09, 1.5), M["wooddark"] if ft else M["metal"])
+            box(coll, f"Arch{k}_{i}", (min(x - (0.01 + 0.003 * i) * sgn, x + sgn * (0.22 - w)), 0.03 - 0.003 * (i + 1), 1.5 - 0.22 * math.sin(a + math.pi / 8)),
+                (max(x - (0.01 + 0.003 * i) * sgn, x + sgn * (0.22 - w)), 0.09 + 0.003 * (i + 1), 1.52 + 0.003 * i), M["wooddark"] if ft else M["metal"])
 
 
 def wall_banner(coll, f, full=True):
@@ -3310,7 +3504,7 @@ def weeping_willow(coll, f, full=True):
             a = k * math.pi / 4
             x, y = 1.45 + 1.15 * math.cos(a), 1.6 + 1.1 * math.sin(a)
             box(coll, f"Hoop{k}", (x - 0.2, y - 0.2, 2.85), (x + 0.2, y + 0.2, 2.9), M["metal"])
-            box(coll, f"HoopArm{k}", (min(x, 1.45) - 0.02, min(y, 1.6) - 0.02, 2.84), (max(x, 1.45) + 0.02, max(y, 1.6) + 0.02, 2.88), M["metal"])  # nothing floats: reaches the ground through touching parts
+            limb(coll, f"HoopArm{k}", (1.45, 1.6, 2.86 + 0.003 * k), (x, y, 2.86 + 0.003 * k), 0.02, 0.02, M["metal"], 4)  # a rod, not a plate; opposite arms 12 mm apart (0.37.0)  # nothing floats: reaches the ground through touching parts
     if not ft:
         steel_prop(coll, "Prop0", (0.6, 1.7, 0.0), (1.2, 1.65, 1.6), M)
 
@@ -3455,6 +3649,8 @@ def main():
                 if full:
                     polish(name, coll, f)
                     add_supply_stores(name, coll, f)
+                    split_roof(name, coll, f)
+                    stock_windows(name, coll, f)
                 timbermesh_exporter.Exporter.export_collection(coll, os.path.join(out, cname + ".timbermesh"), settings)
                 fix_names(os.path.join(out, cname + ".timbermesh"))
                 if full:  # visitor slots per model: build_blueprints keeps capacity at or below this (a save with more

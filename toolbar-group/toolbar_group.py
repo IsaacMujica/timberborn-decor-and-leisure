@@ -13,6 +13,8 @@ import argparse, json, pathlib, sys
 STOCK = ['Paths', 'Landscaping', 'Storage', 'DistrictManagement', 'Housing', 'Water', 'Food', 'Wood', 'Metal', 'Power',
          'Science', 'Automation', 'Wellbeing', 'Decoration', 'Monuments', 'Ruins']
 
+BETTER_TOOLBAR = 'LocalAI.TimberbornBetterToolbar'
+
 
 def load(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
@@ -43,7 +45,7 @@ def make(args, root):
     if unknown:
         sys.exit(f'buildings must keep a group of the game, not {unknown}')
     names = [name for name, _ in sorted(found.items(), key=rank)]
-    args.list.write_text(f'[{args.id}]\n' + '\n'.join(names) + '\n', encoding='utf-8')
+    args.list.write_text(f'[{args.id}]' + (f' {args.first}' if args.first else '') + '\n' + '\n'.join(names) + '\n', encoding='utf-8')
     base = root / 'Blueprints' if (root / 'Blueprints').is_dir() else root
     target = base / 'BlockObjectToolGroups' / f'BlockObjectToolGroup.{args.id}.blueprint.json'
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -56,11 +58,14 @@ def make(args, root):
 def check(args, root):
     found, errors = buildings(root), []
     lines = [line.strip() for line in args.list.read_text(encoding='utf-8').splitlines() if line.strip()]
-    groups = [line.strip('[]') for line in lines if line.startswith('[')]
+    groups = [line[1:line.index(']')] for line in lines if line.startswith('[')]
     listed = [line for line in lines if not line.startswith('[')]
     errors += [f'not in the list: {n}' for n in sorted(set(found) - set(listed))]
     errors += [f'listed but not in the package: {n}' for n in sorted(set(listed) - set(found))]
     errors += [f'{n} has group {g}, not a group of the game' for n, (g, _) in found.items() if g not in STOCK]
+    optional = [m['Id'] for m in load(root / 'manifest.json').get('OptionalMods', [])]
+    if BETTER_TOOLBAR not in optional:
+        errors.append(f'manifest.json: {BETTER_TOOLBAR} is not in OptionalMods')
     made = {}
     for path in root.rglob('BlockObjectToolGroup.*.blueprint.json'):
         spec = load(path)['BlockObjectToolGroupSpec']
@@ -93,6 +98,7 @@ parser.add_argument('package', type=pathlib.Path)
 parser.add_argument('--list', type=pathlib.Path, required=True)
 parser.add_argument('--id')
 parser.add_argument('--order', type=int)
+parser.add_argument('--first', type=int, help='toolbar order of the first building, for an add-on in another mod\'s group')
 parser.add_argument('--name-key')
 parser.add_argument('--icon')
 arguments = parser.parse_args()

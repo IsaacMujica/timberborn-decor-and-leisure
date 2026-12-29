@@ -325,7 +325,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.WeepingWillow.DisplayName",
-    "DescriptionLocKey": "Building.WeepingWillow.Description",
+    "DescriptionLocKey": "Building.WeepingWillow.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.WeepingWillow.FlavorDescription",
     "Icon": "Buildings/Decoration/WeepingWillow/WeepingWillowFolktailsIcon"
   },

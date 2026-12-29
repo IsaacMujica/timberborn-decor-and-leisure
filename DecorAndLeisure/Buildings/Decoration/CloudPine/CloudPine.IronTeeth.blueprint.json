@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.CloudPine.DisplayName",
-    "DescriptionLocKey": "Building.CloudPine.Description",
+    "DescriptionLocKey": "Building.CloudPine.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.CloudPine.FlavorDescription",
     "Icon": "Buildings/Decoration/CloudPine/CloudPineIronTeethIcon"
   },

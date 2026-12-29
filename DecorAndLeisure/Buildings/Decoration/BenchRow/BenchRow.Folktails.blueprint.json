@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.BenchRow.DisplayName",
-    "DescriptionLocKey": "Building.BenchRow.Description",
+    "DescriptionLocKey": "Building.BenchRow.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.BenchRow.FlavorDescription",
     "Icon": "Buildings/Decoration/BenchRow/BenchRowFolktailsIcon"
   },

@@ -72,7 +72,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.DamPlanter.DisplayName",
-    "DescriptionLocKey": "Building.DamPlanter.Description",
+    "DescriptionLocKey": "Building.DamPlanter.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.DamPlanter.FlavorDescription",
     "Icon": "Buildings/Landscaping/DamPlanter/DamPlanterFolktailsIcon"
   },

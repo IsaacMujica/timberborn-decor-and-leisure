@@ -78,7 +78,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.DLStoneDam.DisplayName",
-    "DescriptionLocKey": "Building.DLStoneDam.Description",
+    "DescriptionLocKey": "Building.DLStoneDam.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.DLStoneDam.FlavorDescription",
     "Icon": "Buildings/Landscaping/DLStoneDam/DLStoneDamFolktailsIcon"
   },

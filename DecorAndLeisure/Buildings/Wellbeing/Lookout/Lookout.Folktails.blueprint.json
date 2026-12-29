@@ -195,7 +195,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.Lookout.DisplayName",
-    "DescriptionLocKey": "Building.Lookout.Description",
+    "DescriptionLocKey": "Building.Lookout.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.Lookout.FlavorDescription",
     "Icon": "Buildings/Wellbeing/Lookout/LookoutFolktailsIcon"
   },
@@ -318,6 +318,10 @@
       "Z": 0.3
     },
     "ForceOneFinalAccess": false
+  },
+  "UncoveredModelSwitcherSpec": {
+    "FullModelName": "#RoofMisc",
+    "UncoveredModelName": "#RoofUncoveredMisc"
   },
   "PatrollingSlotInitializerSpec": {
     "PatrollingSlots": [

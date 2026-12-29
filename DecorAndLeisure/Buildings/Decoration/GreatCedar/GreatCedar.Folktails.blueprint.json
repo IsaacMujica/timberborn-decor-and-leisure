@@ -241,7 +241,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.GreatCedar.DisplayName",
-    "DescriptionLocKey": "Building.GreatCedar.Description",
+    "DescriptionLocKey": "Building.GreatCedar.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.GreatCedar.FlavorDescription",
     "Icon": "Buildings/Decoration/GreatCedar/GreatCedarFolktailsIcon"
   },

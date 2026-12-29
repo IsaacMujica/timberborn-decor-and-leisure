@@ -195,7 +195,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.OpenWard.DisplayName",
-    "DescriptionLocKey": "Building.OpenWard.Description",
+    "DescriptionLocKey": "Building.OpenWard.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.OpenWard.FlavorDescription",
     "Icon": "Buildings/Wellbeing/OpenWard/OpenWardIronTeethIcon"
   },

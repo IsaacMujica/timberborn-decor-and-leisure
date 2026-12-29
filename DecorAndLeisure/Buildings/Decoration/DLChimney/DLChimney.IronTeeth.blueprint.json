@@ -78,7 +78,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.DLChimney.DisplayName",
-    "DescriptionLocKey": "Building.DLChimney.Description",
+    "DescriptionLocKey": "Building.DLChimney.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.DLChimney.FlavorDescription",
     "Icon": "Buildings/Decoration/DLChimney/DLChimneyIronTeethIcon"
   },

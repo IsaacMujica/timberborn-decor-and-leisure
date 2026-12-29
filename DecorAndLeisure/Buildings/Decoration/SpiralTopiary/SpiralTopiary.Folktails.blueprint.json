@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.SpiralTopiary.DisplayName",
-    "DescriptionLocKey": "Building.SpiralTopiary.Description",
+    "DescriptionLocKey": "Building.SpiralTopiary.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.SpiralTopiary.FlavorDescription",
     "Icon": "Buildings/Decoration/SpiralTopiary/SpiralTopiaryFolktailsIcon"
   },

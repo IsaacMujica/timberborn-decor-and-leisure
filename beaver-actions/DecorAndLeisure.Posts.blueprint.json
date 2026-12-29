@@ -1,0 +1,10 @@
+{
+  "BeaverActionSpec": {
+    "Id": "DecorAndLeisure.Posts",
+    "Buildings": [
+      "Gym"
+    ],
+    "Slot": "Scratch",
+    "Action": "Claw"
+  }
+}

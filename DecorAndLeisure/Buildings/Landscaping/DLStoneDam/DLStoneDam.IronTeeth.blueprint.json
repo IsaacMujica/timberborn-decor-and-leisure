@@ -82,7 +82,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.DLStoneDam.DisplayName",
-    "DescriptionLocKey": "Building.DLStoneDam.Description",
+    "DescriptionLocKey": "Building.DLStoneDam.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.DLStoneDam.FlavorDescription",
     "Icon": "Buildings/Landscaping/DLStoneDam/DLStoneDamIronTeethIcon"
   },

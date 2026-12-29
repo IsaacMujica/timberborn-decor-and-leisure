@@ -76,7 +76,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.FlowerShrub.DisplayName",
-    "DescriptionLocKey": "Building.FlowerShrub.Description",
+    "DescriptionLocKey": "Building.FlowerShrub.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.FlowerShrub.FlavorDescription",
     "Icon": "Buildings/Decoration/FlowerShrub/FlowerShrubFolktailsIcon"
   },

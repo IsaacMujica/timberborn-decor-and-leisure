@@ -6,6 +6,7 @@
     <Nullable>disable</Nullable>
     <RootNamespace>SafeRemoval</RootNamespace>
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <DebugType>none</DebugType>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>

@@ -136,7 +136,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.MudRing.DisplayName",
-    "DescriptionLocKey": "Building.MudRing.Description",
+    "DescriptionLocKey": "Building.MudRing.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.MudRing.FlavorDescription",
     "Icon": "Buildings/Wellbeing/MudRing/MudRingIronTeethIcon"
   },
@@ -218,6 +218,20 @@
         "Inanimate": false,
         "RandomizeYRotation": false,
         "WaterSlot": false
+      },
+      {
+        "SlotKeyword": "Float",
+        "Animation": "Floating",
+        "Inanimate": false,
+        "RandomizeYRotation": false,
+        "WaterSlot": false
+      },
+      {
+        "SlotKeyword": "Rinse",
+        "Animation": "Showering",
+        "Inanimate": false,
+        "RandomizeYRotation": false,
+        "WaterSlot": false
       }
     ]
   },
@@ -246,19 +260,40 @@
       }
     ]
   },
-  "GoodConsumingAttractionSurfaceControllerSpec": {
-    "SurfaceName": "#SupplyGoodsMisc",
-    "AttachmentIds": []
+  "DecorAndLeisureSupplyLevelsSpec": {
+    "GoodIds": [
+      "Dirt"
+    ],
+    "Steps": 3
   },
-  "PatrollingSlotInitializerSpec": {
-    "PatrollingSlots": [
+  "TemplateAttachmentsSpec": {
+    "Attachments": [
       {
-        "BaseMovementSpeed": 0.5,
-        "MaxRandomDeviationOfMovementSpeed": 0.1,
-        "SlotKeyword": "Walk",
-        "Animation": "Walking",
-        "WaterSlot": false
+        "AttachmentId": "Bubbles",
+        "Prefab": "Buildings/Wellbeing/MudPit/MudPitBubbles",
+        "Parent": "#Finished",
+        "Position": {
+          "X": 1.5,
+          "Y": 0.2,
+          "Z": 1.95
+        },
+        "Rotation": {
+          "X": 90.0,
+          "Y": 0.0,
+          "Z": 0.0
+        },
+        "Scale": {
+          "X": 0.8,
+          "Y": 0.8,
+          "Z": 0.8
+        },
+        "CreateInstantly": true
       }
+    ]
+  },
+  "EnterableParticleControllerSpec": {
+    "AttachmentIds": [
+      "Bubbles"
     ]
   }
 }

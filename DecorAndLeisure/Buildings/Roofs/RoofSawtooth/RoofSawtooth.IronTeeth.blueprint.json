@@ -132,7 +132,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.RoofSawtooth.DisplayName",
-    "DescriptionLocKey": "Building.RoofSawtooth.Description",
+    "DescriptionLocKey": "Building.RoofSawtooth.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.RoofSawtooth.FlavorDescription",
     "Icon": "Buildings/Roofs/RoofSawtooth/RoofSawtoothIronTeethIcon"
   },

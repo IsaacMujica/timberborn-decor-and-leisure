@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.StringLights.DisplayName",
-    "DescriptionLocKey": "Building.StringLights.Description",
+    "DescriptionLocKey": "Building.StringLights.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.StringLights.FlavorDescription",
     "Icon": "Buildings/Decoration/StringLights/StringLightsIronTeethIcon"
   },

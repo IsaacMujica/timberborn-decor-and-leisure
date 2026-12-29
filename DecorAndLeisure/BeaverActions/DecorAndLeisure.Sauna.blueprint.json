@@ -1,0 +1,10 @@
+{
+  "BeaverActionSpec": {
+    "Id": "DecorAndLeisure.Sauna",
+    "Buildings": [
+      "SaunaCabin"
+    ],
+    "Slot": "Seat",
+    "Action": "Sweat"
+  }
+}

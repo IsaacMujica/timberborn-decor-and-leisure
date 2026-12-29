@@ -83,7 +83,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.WallPlank.DisplayName",
-    "DescriptionLocKey": "Building.WallPlank.Description",
+    "DescriptionLocKey": "Building.WallPlank.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.WallPlank.FlavorDescription",
     "Icon": "Buildings/Walls/WallPlank/WallPlankIronTeethIcon"
   },

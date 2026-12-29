@@ -195,7 +195,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.Lookout.DisplayName",
-    "DescriptionLocKey": "Building.Lookout.Description",
+    "DescriptionLocKey": "Building.Lookout.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.Lookout.FlavorDescription",
     "Icon": "Buildings/Wellbeing/Lookout/LookoutIronTeethIcon"
   },

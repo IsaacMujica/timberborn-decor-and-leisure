@@ -1,0 +1,11 @@
+{
+  "BeaverActionSpec": {
+    "Id": "DecorAndLeisure.BerryStall",
+    "Buildings": [
+      "BerryStall"
+    ],
+    "Slot": "Spot",
+    "Action": "Eat",
+    "Stay": 0.26
+  }
+}

@@ -132,7 +132,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.RoofTent.DisplayName",
-    "DescriptionLocKey": "Building.RoofTent.Description",
+    "DescriptionLocKey": "Building.RoofTent.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.RoofTent.FlavorDescription",
     "Icon": "Buildings/Roofs/RoofTent/RoofTentFolktailsIcon"
   },

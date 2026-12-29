@@ -72,7 +72,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.DamWall.DisplayName",
-    "DescriptionLocKey": "Building.DamWall.Description",
+    "DescriptionLocKey": "Building.DamWall.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.DamWall.FlavorDescription",
     "Icon": "Buildings/Landscaping/DamWall/DamWallIronTeethIcon"
   },

@@ -74,7 +74,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.DLLogBench.DisplayName",
-    "DescriptionLocKey": "Building.DLLogBench.Description",
+    "DescriptionLocKey": "Building.DLLogBench.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.DLLogBench.FlavorDescription",
     "Icon": "Buildings/Decoration/DLLogBench/DLLogBenchIronTeethIcon"
   },

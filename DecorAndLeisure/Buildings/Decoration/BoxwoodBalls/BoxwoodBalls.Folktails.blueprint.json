@@ -76,7 +76,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.BoxwoodBalls.DisplayName",
-    "DescriptionLocKey": "Building.BoxwoodBalls.Description",
+    "DescriptionLocKey": "Building.BoxwoodBalls.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.BoxwoodBalls.FlavorDescription",
     "Icon": "Buildings/Decoration/BoxwoodBalls/BoxwoodBallsFolktailsIcon"
   },

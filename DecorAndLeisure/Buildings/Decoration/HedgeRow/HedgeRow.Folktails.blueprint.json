@@ -76,7 +76,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.HedgeRow.DisplayName",
-    "DescriptionLocKey": "Building.HedgeRow.Description",
+    "DescriptionLocKey": "Building.HedgeRow.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.HedgeRow.FlavorDescription",
     "Icon": "Buildings/Decoration/HedgeRow/HedgeRowFolktailsIcon"
   },

@@ -97,7 +97,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.Pergola.DisplayName",
-    "DescriptionLocKey": "Building.Pergola.Description",
+    "DescriptionLocKey": "Building.Pergola.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.Pergola.FlavorDescription",
     "Icon": "Buildings/Decoration/Pergola/PergolaFolktailsIcon"
   },

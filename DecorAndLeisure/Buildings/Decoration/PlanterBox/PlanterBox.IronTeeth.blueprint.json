@@ -76,7 +76,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.PlanterBox.DisplayName",
-    "DescriptionLocKey": "Building.PlanterBox.Description",
+    "DescriptionLocKey": "Building.PlanterBox.IronTeeth.Description",
     "FlavorDescriptionLocKey": "Building.PlanterBox.FlavorDescription",
     "Icon": "Buildings/Decoration/PlanterBox/PlanterBoxIronTeethIcon"
   },

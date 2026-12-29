@@ -132,7 +132,7 @@
   },
   "LabeledEntitySpec": {
     "DisplayNameLocKey": "Building.RoofHip.DisplayName",
-    "DescriptionLocKey": "Building.RoofHip.Description",
+    "DescriptionLocKey": "Building.RoofHip.Folktails.Description",
     "FlavorDescriptionLocKey": "Building.RoofHip.FlavorDescription",
     "Icon": "Buildings/Roofs/RoofHip/RoofHipFolktailsIcon"
   },

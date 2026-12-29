@@ -1,0 +1,11 @@
+{
+  "BeaverActionSpec": {
+    "Id": "DecorAndLeisure.Bathhouse",
+    "Buildings": [
+      "Bathhouse",
+      "HotSpring"
+    ],
+    "Slot": "Float",
+    "Action": "Bathe"
+  }
+}
