@@ -311,8 +311,10 @@ BUILDINGS = {
                       occupations="Bottom, Top, Corners, Path, Middle", upper="All",
                       entrance=(1, -1, 0), access=(1.5, 0.0, 0.3), slots=[("Seat", "Sitting"), ("Float", "Floating")],
                       extra={"TemplateAttachmentsSpec": {"Attachments": [
-                          attach("SaunaSmoke", "Buildings/Wellbeing/Sauna/SaunaSmoke", (0.45, 0.7, 1.6), 270.0)]},  # from the stove
-                          "EnterableParticleControllerSpec": {"AttachmentIds": ["SaunaSmoke"]}},
+                          attach("SaunaSmoke", "Buildings/Wellbeing/Sauna/SaunaSmoke", (0.45, 0.7, 1.6), 270.0),  # from the stove
+                          attach("TubSteam", "Buildings/Wellbeing/Sauna/SaunaSmoke", (0.75, 0.45, 0.5), 270.0),
+                          attach("RoofSmoke", "Buildings/Food/Grill/GrillSmoke", (0.45, 2.05, 1.6))]},
+                          "EnterableParticleControllerSpec": {"AttachmentIds": ["SaunaSmoke", "TubSteam", "RoofSmoke"]}},
                       colliders=[box(1.5, 0.97, 1.5, 3.0, 1.94, 3.0)]),
     "HotSpring": dict(kind="attraction", folder="Wellbeing", group="Wellbeing", size=(3, 3, 1),
                       consumes=[("Water", 0.3)],
@@ -356,17 +358,20 @@ BUILDINGS = {
                         occupations="Bottom, Corners, Path, Middle", upper="Corners",
                         entrance=(1, -1, 0), access=(1.5, 0.0, 0.3),
                         extra={"TemplateAttachmentsSpec": {"Attachments": [
-                            attach("Fire", "Buildings/Wellbeing/Campfire/CampfireFire", (1.5, 0.1, 1.5))]},
+                            attach("Fire", "Buildings/Wellbeing/Campfire/CampfireFire", (1.5, 0.1, 1.5)),
+                            attach("Smoke", "Buildings/Wellbeing/Sauna/SaunaSmoke", (1.5, 0.45, 1.5), 270.0)]},
+                            # flames and smoke only while beavers are inside (visuals mod Bonfire.cs)
+                            "DecorAndLeisureBonfireSpec": {},
+                            "EnterableParticleControllerSpec": {"AttachmentIds": ["Smoke"]},
                             "FireSpec": {"AttachmentId": "Fire", "HasLight": True},
                             "IlluminatorLightObjectsSpec": {"AttachmentIds": ["Fire"]}},
                         colliders=[box(1.5, 1.6, 1.5, 3.2, 0.4, 3.2), box(1.5, 0.2, 1.5, 1.0, 0.4, 1.0)]),
     "FerrisWheel": dict(kind="attraction", folder="Wellbeing", group="Wellbeing", size=(3, 2, 3), power=200,
                         need="Carousel", need_by={"IronTeeth": "WindTunnel"}, points=0.6, order=112, science=900,
-                        capacity=4, cost=[("Plank", 40), ("Gear", 30), ("MetalBlock", 10)],
+                        capacity=8, cost=[("Plank", 40), ("Gear", 30), ("MetalBlock", 10)],
                         occupations="Bottom, Corners, Path, Middle", upper="Middle",
                         entrance=(1, -1, 0), access=(1.5, 0.0, 0.3),
-                        # baked spin animation driven by power, like the stock Carousel: it stops without power
-                        extra={"MechanicalNodeAnimatorSpec": {"MinSpeedMultiplier": 0.0}},
+                        # the wheel is moved by Package Animation (MOTION below)
                         colliders=[box(1.5, 1.6, 1.0, 2.8, 2.8, 0.3), box(1.5, 0.1, 0.6, 2.0, 0.2, 1.0)]),
     "MusicPavilion": dict(kind="attraction", folder="Wellbeing", group="Wellbeing", size=(3, 3, 2), power=100,
                           need="DanceHall", need_by={"IronTeeth": "DancePit"}, points=0.6, order=114,
@@ -577,7 +582,7 @@ BALANCE = {
     "Lookout": {"all": dict(capacity=12, science=150)},
     "RooftopGarden": {"all": dict(capacity=6, science=60, cost=[("Log", 10), ("Plank", 6)])},
     "AromaLounge": {"Folktails": dict(science=200, consumes=[("Extract", 0.05)])},
-    "FerrisWheel": {"all": dict(capacity=6)},
+    "FerrisWheel": {"all": dict(capacity=8)},
     # decoration: radius-1 plants cost at least a stock Shrub (Log 12); radius 2 needs a second-tier good
     "PlanterBox": {"all": dict(cost=[("Log", 6), ("Plank", 4)])},
     "WindowPlanter": {"all": dict(cost=[("Log", 4), ("Plank", 4)])},
@@ -622,9 +627,11 @@ BALANCE = {
     "OpenWard": {"all": dict(cost=[("Log", 20), ("Plank", 15)], capacity=4, science=300, needs=[("Injury", 0.03)],
                              consumes_by={}, consumes=None)},  # open-air field ward: cheaper tier, Injury only
     "DamWall": {"all": dict(cost=[("Log", 12)], science=120)},  # same job as the stock Levee, same price
-    "TonicBar": {"Folktails": dict(cost=[("Log", 30), ("Plank", 40), ("Gear", 10)], science=800, consumes=[("Extract", 0.2)]),
+    "TonicBar": {"Folktails": dict(cost=[("Log", 30), ("Plank", 40), ("Gear", 10)], science=800, consumes=[("Extract", 0.2), ("Water", 1.0)],
+                                   needs=[("Agora", 0.6), ("Thirst", 0.33)]),
                  "IronTeeth": dict(cost=[("Plank", 20), ("Gear", 25), ("TreatedPlank", 10)], science=1200,
-                                   consumes=None, power=50)},  # stock Motivatorium is powered and consumes nothing
+                                   consumes=[("Water", 1.0)], power=50,  # stock Motivatorium is powered; water is what it pours
+                                   needs=[("Motivatorium", 0.6), ("Thirst", 0.33)])},
 }
 
 
@@ -774,15 +781,15 @@ LOC = {
         "MudRing": ('Mud Ring', 'A roped ring full of mud where beavers wade and wrestle while the others cheer from the benches. Uses Dirt. Folktails: satisfies the Mud Pit need. Iron Teeth: satisfies the Exercise Plaza need.', '"No winners, only very muddy beavers."'),
         "SaunaCabin": ('Sauna Cabin', 'A small log cabin with a wood stove. Uses Logs. Folktails: satisfies the Sauna need. Iron Teeth: satisfies the Massager need.', '"Throw another log on. And another."'),
         "BonfireHall": ('Bonfire Hall', 'A big roof over a fire pit, with benches all around. Uses Logs. Satisfies the Campfire need.', '"Rain or shine, the fire is always on."'),
-        "FerrisWheel": ('Ferris Wheel', 'A small wheel with gondolas that turns while it has power. Needs power. Folktails: satisfies the Carousel need. Iron Teeth: satisfies the Wind Tunnel need.', '"From the top you can see the next drought coming. Best not to look."'),
+        "FerrisWheel": ('Ferris Wheel', 'A small wheel with gondolas that turns while beavers ride it. Needs power. Folktails: satisfies the Carousel need. Iron Teeth: satisfies the Wind Tunnel need.', '"From the top you can see the next drought coming. Best not to look."'),
         "MusicPavilion": ('Music Pavilion', 'A round stage under a domed roof, with a powered music box. Needs power. Folktails: beavers dance here and it satisfies the Dance Hall need. Iron Teeth: beavers jump here and it satisfies the Dance Pit need and uses Water.', '"It only knows three songs. Everybody knows all three."'),
         "AromaLounge": ('Aroma Lounge', 'Cushions, hanging plants and burners of fragrant extract. Uses Extract. Folktails: satisfies the Contemplation Spot need. Iron Teeth: satisfies the Massager need.', '"Breathe in. Breathe out. Forget the river for a while."'),
-        "TonicBar": ('Tonic Bar', 'A counter with stools that serves fizzy tonics. Folktails: brews them from Extract and satisfies the Agora need. Iron Teeth: a powered mixer churns them (needs power) and it satisfies the Motivatorium need.', '"One tonic and you will have opinions about everything."'),
-        "WallPlank": ('Plank Wall', 'A wall panel along one side of a tile; rotate it to pick the side. Fits inside the Beaver Gym and the Open-Air Ward, or anywhere on open ground. Purely decorative.', '"A wall is just a fence that tried harder."'),
-        "WallWindow": ('Window Wall', 'A wall panel with a window that glows at night (Folktails: with a flower box). Fits inside the Beaver Gym and the Open-Air Ward. Purely decorative.', '"For looking in. Or out. Mostly in."'),
-        "WallDoor": ('Door Wall', 'A wall panel with a door and a little lamp. Purely decorative: beavers still use the building entrance. Fits inside the Beaver Gym and the Open-Air Ward.', '"Knock first. Then gnaw."'),
-        "WallArch": ('Arch Wall', 'An open archway panel. Fits inside the Beaver Gym and the Open-Air Ward. Purely decorative.', '"Fancy enough to walk under, open enough to see through."'),
-        "WallBanner": ('Banner Wall', 'A wall panel showing a picture you choose, like the Square Banner. Fits inside the Beaver Gym and the Open-Air Ward. Purely decorative.', '"Your colony, your colors."'),
+        "TonicBar": ('Tonic Bar', 'A counter with stools that serves fizzy tonics and water (restores Thirst, uses Water). Folktails: brews them from Extract and satisfies the Agora need. Iron Teeth: a powered mixer churns them (needs power) and it satisfies the Motivatorium need.', '"One tonic and you will have opinions about everything."'),
+        "WallPlank": ('Plank Wall', 'A wall panel along one side of a tile; rotate it to pick the side. Fits inside the Beaver Gym and the Open-Air Ward, or anywhere on open ground. Beavers cannot cross it and it cannot be placed on a path.', '"A wall is just a fence that tried harder."'),
+        "WallWindow": ('Window Wall', 'A wall panel with a window that glows at night (Folktails: with a flower box). Fits inside the Beaver Gym and the Open-Air Ward. Beavers cannot cross it and it cannot be placed on a path.', '"For looking in. Or out. Mostly in."'),
+        "WallDoor": ('Door Wall', 'A wall panel with a door and a little lamp. Beavers can walk through it, so it may stand on a path. Fits inside the Beaver Gym and the Open-Air Ward.', '"Knock first. Then gnaw."'),
+        "WallArch": ('Arch Wall', 'An open archway panel. Fits inside the Beaver Gym and the Open-Air Ward. Beavers can walk through it, so it may stand on a path.', '"Fancy enough to walk under, open enough to see through."'),
+        "WallBanner": ('Banner Wall', 'A wall panel showing a picture you choose, like the Square Banner. Fits inside the Beaver Gym and the Open-Air Ward. Beavers cannot cross it and it cannot be placed on a path.', '"Your colony, your colors."'),
         "SupplyTank": ('Supply Tank', 'A low open vat for liquids: Water, Extract, Antidote and more. Small enough to sit beside a building or on its roof; with the Attached Supply mod it feeds the building it touches.', '"Fill to the second hoop. Never past it."'),
         "SupplyShed": ('Supply Shed', 'A fenced yard for piled goods such as Logs and Dirt. Small enough to sit beside a building or on its roof; with the Attached Supply mod it feeds the building it touches.', '"Everything in its pile."'),
         "UndergroundValve": ('Underground Valve Cistern', 'The same one-tile water well, sealed under a flat round valve cover that sits flush with the ground. Holds 100. Build it under a building: with the Attached Supply mod it feeds the building on top. Haulers fill it through that building.', '"Turn left to fill. Or right. Ask the plumber."'),
@@ -801,7 +808,7 @@ LOC = {
         "SideCistern": ('Side Tank', 'A tall round water tank that stands against the wall of a building, with a feed pipe into it at the bottom. Holds 150. Turn its flat back toward the building. With the Attached Storage mod it feeds that building. Haulers fill it through that building.', '"Like a water bottle for a very large hamster."'),
         "RoofCistern": ('Rooftop Cistern', 'A one-tile water tank on legs that stands on the roof of a building. Holds 100. With the Attached Storage mod it feeds the building below. Haulers fill it through that building.', '"Gravity does the plumbing."'),
         "UndergroundCistern": ('Underground Cistern', 'A one-tile lined well for liquids: Water, Extract, Antidote and more. Holds 100. Build it under a building: with the Attached Supply mod it feeds the building on top. Haulers fill it through that building.', '"Cool, dark and always full. Hopefully."'),
-        "WallTrellis": ('Trellis Wall', 'A see-through lattice with climbing vines. Fits inside the Beaver Gym and the Open-Air Ward. Purely decorative.', '"The plants are holding it up. Probably."'),
+        "WallTrellis": ('Trellis Wall', 'A see-through lattice with climbing vines. Fits inside the Beaver Gym and the Open-Air Ward. Beavers cannot cross it and it cannot be placed on a path.', '"The plants are holding it up. Probably."'),
         "RoofGable": ('Gable Roof', 'A pitched roof to put on top of a roof-ready building (Beaver Gym, Open-Air Ward, Bathhouse). Satisfies the Roof need nearby, like the stock roofs. Swap it for another roof any time.', '"Classic. Sheds rain, keeps secrets."'),
         "RoofHip": ('Hip Roof', 'A four-sided roof with a finial, for roof-ready buildings. Satisfies the Roof need nearby, like the stock roofs.', '"Sloped on every side, so no side feels left out."'),
         "RoofTent": ('Tent Roof', 'A round canvas roof with a flag, for roof-ready buildings. Satisfies the Roof need nearby, like the stock roofs.', '"Looks like a festival. Is a festival."'),
@@ -1108,9 +1115,50 @@ def blueprint(name, f, d):
     if d.get("roof"):  # flat roof others can build on, like the stock Barrack
         bp["BlockObjectNavMeshSettingsSpec"] = {"NoAutoWalls": False, "GenerateFloorsOnStackable": True, "EdgeGroups": [],
                                                 "UnblockedCoordinates": [], "BlockedEdges": []}
+    if d.get("entrance"):  # dirt between the path and the building, as on the stock Bench
+        bp["DrivewayModelsSpec"] = {"Driveways": [{"Driveway": "LongCenter" if name in LONG_DRIVEWAY else "NarrowCenter",
+                                                   "HasCustomCoordinates": False, "CustomCoordinates": {"X": 0, "Y": 0, "Z": 0},
+                                                   "CustomDirection": "Down", "DrivewayMode": "Unidirectional"}]}
+    wall_rules(name, bp)
+    if name in EXTRA_DIRT:  # path dirt beyond the entrance: (outside tile, direction); DecorAndLeisure.Visuals draws it
+        cells = []
+        for (ox, oy), way in EXTRA_DIRT[name]:
+            bp.setdefault("DrivewayModelsSpec", {"Driveways": []})["Driveways"].append(
+                {"Driveway": "LongCenter" if name in LONG_DRIVEWAY else "NarrowCenter", "HasCustomCoordinates": True,
+                 "CustomCoordinates": {"X": ox, "Y": oy, "Z": 0}, "CustomDirection": way, "DrivewayMode": "Unidirectional"})
+            dy = 1 if way == "Down" else -1
+            cells += [{"X": ox, "Y": oy, "Z": 0}, {"X": ox, "Y": oy + dy, "Z": 0}]
+        bp["DecorAndLeisureExtraPathDirtSpec"] = {"Cells": cells}
     bp.update(d.get("extra", {}))
     bp.update(d.get("extra_by", {}).get(f, {}))
     return bp
+
+
+# open ground up to 0.8 deep behind the entrance: the long driveway; everything else gets the 0.5 deep one
+LONG_DRIVEWAY = {"BerryStall", "TonicBar", "SwingSet", "MudRing"}
+FRONT2 = [((1, -1), "Down")]  # the second front tile of a two wide building
+EXTRA_DIRT = {**{n: FRONT2 for n in ("BenchRow", "PlanterBench", "SwingSet", "BerryStall", "TonicBar", "AromaLounge",
+                                      "RooftopGarden")},
+              "PicnicTable": FRONT2 + [((0, 2), "Up"), ((1, 2), "Up")],  # benches on both sides
+              "Baobab": [((0, -1), "Down"), ((1, -1), "Down")]}  # a door only: two patches meet in front of it
+
+
+SOLID_WALLS = {"WallPlank", "WallWindow", "WallTrellis", "WallBanner", "DLWallBanner"}  # beavers can't cross
+DRAG_WALLS = SOLID_WALLS | {"WallDoor", "WallArch", "CarvedDam", "StoneDam", "DLStoneDam", "DamPlanter"}
+
+
+def wall_rules(name, bp):
+    """Walls drag like paths (WallDrag.cs turns them side by side); solid panels block their tile side (both floors) and refuse path tiles (visuals Walls.cs)."""
+    if name in DRAG_WALLS:
+        bp["PlaceableBlockObjectSpec"]["Layout"] = "TwoSegmentLine"
+    if name in SOLID_WALLS:
+        edges = []
+        for z in (0, 1):
+            a, b = {"X": 0, "Y": 0, "Z": z}, {"X": 0, "Y": -1, "Z": z}
+            edges += [{"Group": "", "Start": s, "End": e} for s, e in ((a, b), (b, a))]
+        bp["BlockObjectNavMeshSettingsSpec"] = {"NoAutoWalls": False, "GenerateFloorsOnStackable": False,
+                                                "EdgeGroups": [], "UnblockedCoordinates": [], "BlockedEdges": edges}
+        bp["DecorAndLeisureSolidWallSpec"] = {}
 
 
 def transputs(x, y):
@@ -1177,17 +1225,33 @@ def group_icon(raw):
           {"generateMipmap": True, "mipmapCount": -1, "ignoreMipmapLimits": True, "textureFormat": "RGB32"})
 
 
+# Package Animation files (optional mod). The wheel turns one way and each gondola the other, so gondolas stay upright.
+MOTION = {
+    "FerrisWheel": {"Buildings": ["DLFerrisWheel"], "Parts": [
+        {"Node": node, "When": "Inside", "Turn": {"X": 0.0, "Y": 0.0, "Z": z}, "Repeats": "Round", "Every": 10.0}
+        for node, z in [("#FerrisRotorMisc", 360.0)] + [(f"#FerrisCart{k}Misc", -360.0) for k in range(8)]]},
+    "WallDoor": {"Buildings": ["WallDoor"], "Parts": [{"Node": "#DoorLeaf", "Turn": {"X": 0.0, "Y": 95.0, "Z": 0.0}}],
+                 "Opens": 0.4, "Closes": 0.8, "OpenSound": "Environment.PackageAnimation.WoodOpen",
+                 "CloseSound": "Environment.PackageAnimation.WoodClose"},
+}
+
+
 def main():
     move_clash_folders()
-    write("manifest.json", {"Name": "More Leisure & Decor", "Version": "0.38.3", "Id": "Isaac.DecorAndLeisure",
+    write("manifest.json", {"Name": "More Leisure & Decor", "Version": "0.44.4", "Id": "Isaac.DecorAndLeisure",
                             "MinimumGameVersion": "1.1.2.9",
                             "Description": "Extra decorative and leisure buildings for both factions.",
-                            "RequiredMods": [],
+                            # the package mods it uses are required
+                            "RequiredMods": [{"Id": "Harmony", "MinimumVersion": "2.4.1"},
+                                             # building animations (bathe, wallow, sweat, claw, eat)
+                                             {"Id": "LocalAI.BeaverKit", "MinimumVersion": "0.8.1.0"},
+                                             # turns the Ferris Wheel and swings the Door Wall
+                                             {"Id": "LocalAI.PackageAnimation", "MinimumVersion": "0.2.0.2"}],
                             # List Better Toolbar as optional where its sub-groups apply
-                            "OptionalMods": [{"Id": "LocalAI.TimberbornBetterToolbar", "MinimumVersion": "0.6.8.0"},
-                                             # building animations (bathe, wallow, sweat, claw, eat); without it the stock poses play
-                                             {"Id": "LocalAI.BeaverKit", "MinimumVersion": "0.8.1.0"}]})
-    # Beaver Kit action files (one log warning each without Beaver Kit); sources in beaver-actions
+                            "OptionalMods": [{"Id": "LocalAI.TimberbornBetterToolbar", "MinimumVersion": "0.6.8.0"}]})
+    for name, spec in MOTION.items():
+        write(f"PackageAnimation/DecorAndLeisure.{name}.blueprint.json", {"PackageAnimationBuildingsSpec": spec})
+    # Beaver Kit action files (Beaver Kit is required); sources in beaver-actions
     src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "beaver-actions")
     for fn in sorted(os.listdir(src)):
         with open(os.path.join(src, fn), encoding="utf-8") as fh:

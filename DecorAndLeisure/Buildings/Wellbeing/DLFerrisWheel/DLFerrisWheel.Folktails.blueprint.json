@@ -301,7 +301,7 @@
   "EnterableSpec": {
     "OperatingState": "Finished",
     "LimitedCapacityFinished": true,
-    "CapacityFinished": 6,
+    "CapacityFinished": 8,
     "LimitedCapacityUnfinished": false,
     "CapacityUnfinished": 0
   },
@@ -380,7 +380,19 @@
     ],
     "IgnoreRotation": false
   },
-  "MechanicalNodeAnimatorSpec": {
-    "MinSpeedMultiplier": 0.0
+  "DrivewayModelsSpec": {
+    "Driveways": [
+      {
+        "Driveway": "NarrowCenter",
+        "HasCustomCoordinates": false,
+        "CustomCoordinates": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "CustomDirection": "Down",
+        "DrivewayMode": "Unidirectional"
+      }
+    ]
   }
 }

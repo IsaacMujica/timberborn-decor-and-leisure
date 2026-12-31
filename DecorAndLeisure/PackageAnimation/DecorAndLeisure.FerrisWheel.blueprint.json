@@ -1,0 +1,108 @@
+{
+  "PackageAnimationBuildingsSpec": {
+    "Buildings": [
+      "DLFerrisWheel"
+    ],
+    "Parts": [
+      {
+        "Node": "#FerrisRotorMisc",
+        "When": "Inside",
+        "Turn": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": 360.0
+        },
+        "Repeats": "Round",
+        "Every": 10.0
+      },
+      {
+        "Node": "#FerrisCart0Misc",
+        "When": "Inside",
+        "Turn": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": -360.0
+        },
+        "Repeats": "Round",
+        "Every": 10.0
+      },
+      {
+        "Node": "#FerrisCart1Misc",
+        "When": "Inside",
+        "Turn": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": -360.0
+        },
+        "Repeats": "Round",
+        "Every": 10.0
+      },
+      {
+        "Node": "#FerrisCart2Misc",
+        "When": "Inside",
+        "Turn": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": -360.0
+        },
+        "Repeats": "Round",
+        "Every": 10.0
+      },
+      {
+        "Node": "#FerrisCart3Misc",
+        "When": "Inside",
+        "Turn": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": -360.0
+        },
+        "Repeats": "Round",
+        "Every": 10.0
+      },
+      {
+        "Node": "#FerrisCart4Misc",
+        "When": "Inside",
+        "Turn": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": -360.0
+        },
+        "Repeats": "Round",
+        "Every": 10.0
+      },
+      {
+        "Node": "#FerrisCart5Misc",
+        "When": "Inside",
+        "Turn": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": -360.0
+        },
+        "Repeats": "Round",
+        "Every": 10.0
+      },
+      {
+        "Node": "#FerrisCart6Misc",
+        "When": "Inside",
+        "Turn": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": -360.0
+        },
+        "Repeats": "Round",
+        "Every": 10.0
+      },
+      {
+        "Node": "#FerrisCart7Misc",
+        "When": "Inside",
+        "Turn": {
+          "X": 0.0,
+          "Y": 0.0,
+          "Z": -360.0
+        },
+        "Repeats": "Round",
+        "Every": 10.0
+      }
+    ]
+  }
+}

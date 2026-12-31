@@ -69,7 +69,7 @@
     "ToolGroupId": "Decoration",
     "ToolOrder": 73,
     "ToolShape": "Square",
-    "Layout": "Line",
+    "Layout": "TwoSegmentLine",
     "CustomPivot": {
       "HasCustomPivot": false,
       "Coordinates": {

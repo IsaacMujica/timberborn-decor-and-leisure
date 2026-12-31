@@ -69,7 +69,7 @@
     "ToolGroupId": "Decoration",
     "ToolOrder": 75,
     "ToolShape": "Square",
-    "Layout": "Line",
+    "Layout": "TwoSegmentLine",
     "CustomPivot": {
       "HasCustomPivot": false,
       "Coordinates": {
@@ -146,5 +146,66 @@
         }
       }
     }
-  }
+  },
+  "BlockObjectNavMeshSettingsSpec": {
+    "NoAutoWalls": false,
+    "GenerateFloorsOnStackable": false,
+    "EdgeGroups": [],
+    "UnblockedCoordinates": [],
+    "BlockedEdges": [
+      {
+        "Group": "",
+        "Start": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "End": {
+          "X": 0,
+          "Y": -1,
+          "Z": 0
+        }
+      },
+      {
+        "Group": "",
+        "Start": {
+          "X": 0,
+          "Y": -1,
+          "Z": 0
+        },
+        "End": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      {
+        "Group": "",
+        "Start": {
+          "X": 0,
+          "Y": 0,
+          "Z": 1
+        },
+        "End": {
+          "X": 0,
+          "Y": -1,
+          "Z": 1
+        }
+      },
+      {
+        "Group": "",
+        "Start": {
+          "X": 0,
+          "Y": -1,
+          "Z": 1
+        },
+        "End": {
+          "X": 0,
+          "Y": 0,
+          "Z": 1
+        }
+      }
+    ]
+  },
+  "DecorAndLeisureSolidWallSpec": {}
 }

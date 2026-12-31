@@ -74,11 +74,13 @@ namespace DecorAndLeisure.Visuals
 
         public string GetSlot(int slot) => Slots[slot];
 
-        public void CycleSlot(int slot)
+        public void SetSlot(int slot, string next)
         {
             string old = Slots[slot];
-            int index = old == null ? -1 : FoodGoods.IndexOf(old);
-            string next = index + 1 < FoodGoods.Count ? FoodGoods[index + 1] : null;
+            if (old == next)
+            {
+                return;
+            }
             Slots[slot] = next;
             if (old != null)
             {

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Visual part of Decor and Leisure: shows supply-store fill steps from the real stock (SupplyLevels.cs).
        Game DLLs are referenced in place, never copied.
-       Build: dotnet build -c Release -p:TimberbornManagedDirectory=<Timberborn_Data/Managed> -->
+       Build: dotnet build -c Release -p:TimberbornManagedDirectory=<Timberborn_Data/Managed> -p:HarmonyDll=<path of 0Harmony.dll from the Harmony mod> -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>9.0</LangVersion>
@@ -11,15 +11,20 @@
     <RootNamespace>DecorAndLeisure.Visuals</RootNamespace>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <!-- No local paths in the DLL. -->
+    <!-- Keeps the build folder of this PC out of the published DLL. -->
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="SupplyLevels.cs" />
+    <Compile Include="ExtraPathDirt.cs" />
+    <Compile Include="Bonfire.cs" />
+    <Compile Include="Walls.cs" />
+    <Compile Include="WallDrag.cs" />
     <Compile Include="FoodStall.cs" />
     <Compile Include="FoodStallFragment.cs" />
-    <GameReference Include="Bindito.Core;Timberborn.BaseComponentSystem;Timberborn.BlockSystem;Timberborn.BlueprintSystem;Timberborn.Common;Timberborn.GoodConsumingBuildingSystem;Timberborn.InventorySystem;Timberborn.TemplateInstantiation;Timberborn.TickSystem;UnityEngine.CoreModule;System.Collections.Immutable;Timberborn.Emptying;Timberborn.Workshops;Timberborn.WorkSystem;Timberborn.Persistence;Timberborn.WorldPersistence;Timberborn.Goods;Timberborn.InventoryNeedSystem;Timberborn.NeedSpecs;Timberborn.EntityPanelSystem;Timberborn.GoodsUI;UnityEngine.UIElementsModule" />
+    <GameReference Include="Bindito.Core;Timberborn.BaseComponentSystem;Timberborn.BlockSystem;Timberborn.BlueprintSystem;Timberborn.Common;Timberborn.GoodConsumingBuildingSystem;Timberborn.InventorySystem;Timberborn.TemplateInstantiation;Timberborn.TickSystem;UnityEngine.CoreModule;System.Collections.Immutable;Timberborn.Emptying;Timberborn.Workshops;Timberborn.WorkSystem;Timberborn.Persistence;Timberborn.WorldPersistence;Timberborn.Goods;Timberborn.InventoryNeedSystem;Timberborn.NeedSpecs;Timberborn.EntityPanelSystem;Timberborn.GoodsUI;UnityEngine.UIElementsModule;Timberborn.PathSystem;Timberborn.CoreUI;Timberborn.DropdownSystem;Timberborn.Buildings;Timberborn.EnterableSystem;Timberborn.AreaSelectionSystem;Timberborn.Coordinates;Timberborn.ModManagerScene;Timberborn.TemplateSystem" />
+    <Reference Include="0Harmony" HintPath="$(HarmonyDll)" Private="false" />
     <Reference Include="@(GameReference)" HintPath="$(TimberbornManagedDirectory)/%(Identity).dll" Private="false" />
   </ItemGroup>
 </Project>

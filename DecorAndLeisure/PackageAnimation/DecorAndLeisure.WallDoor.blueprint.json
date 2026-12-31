@@ -1,0 +1,21 @@
+{
+  "PackageAnimationBuildingsSpec": {
+    "Buildings": [
+      "WallDoor"
+    ],
+    "Parts": [
+      {
+        "Node": "#DoorLeaf",
+        "Turn": {
+          "X": 0.0,
+          "Y": 95.0,
+          "Z": 0.0
+        }
+      }
+    ],
+    "Opens": 0.4,
+    "Closes": 0.8,
+    "OpenSound": "Environment.PackageAnimation.WoodOpen",
+    "CloseSound": "Environment.PackageAnimation.WoodClose"
+  }
+}

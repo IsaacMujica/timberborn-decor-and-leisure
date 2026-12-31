@@ -228,5 +228,45 @@
   "UncoveredModelSwitcherSpec": {
     "FullModelName": "#RoofMisc",
     "UncoveredModelName": "#RoofUncoveredMisc"
+  },
+  "DrivewayModelsSpec": {
+    "Driveways": [
+      {
+        "Driveway": "NarrowCenter",
+        "HasCustomCoordinates": false,
+        "CustomCoordinates": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "CustomDirection": "Down",
+        "DrivewayMode": "Unidirectional"
+      },
+      {
+        "Driveway": "NarrowCenter",
+        "HasCustomCoordinates": true,
+        "CustomCoordinates": {
+          "X": 1,
+          "Y": -1,
+          "Z": 0
+        },
+        "CustomDirection": "Down",
+        "DrivewayMode": "Unidirectional"
+      }
+    ]
+  },
+  "DecorAndLeisureExtraPathDirtSpec": {
+    "Cells": [
+      {
+        "X": 1,
+        "Y": -1,
+        "Z": 0
+      },
+      {
+        "X": 1,
+        "Y": 0,
+        "Z": 0
+      }
+    ]
   }
 }
